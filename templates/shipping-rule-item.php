@@ -1,7 +1,9 @@
 <?php
 
+use Advanced_Rule_Based_Shipping\Utils;
+
 if (!defined('ABSPATH')) {
-	exit;
+    exit;
 }
 ?>
 
@@ -90,7 +92,34 @@ if (!defined('ABSPATH')) {
                 </label>
             </th>
             <td>
-                <input class="shipping-cost-input" v-model="cost" :id="`shipping-cost-${ruleNo}`" type="text">
+                <select v-model="shipping_cost_type">
+                    <?php foreach (Utils::get_shipping_cost_types() as $type => $type_label) : ?>
+                        <option value="<?php echo esc_attr($type) ?>"><?php echo esc_html($type_label); ?></option>
+                    <?php endforeach; ?>
+                </select>
+
+                <select v-model="shipping_cost_operator" v-if="['based_on_weight', 'based_on_quantity'].includes(shipping_cost_type)">
+                    <?php foreach (Utils::get_shipping_cost_operators() as $operator_key => $operator_label) : ?>
+                        <option value="<?php echo esc_attr($operator_key) ?>"><?php echo esc_html($operator_label); ?></option>
+                    <?php endforeach; ?>
+                </select>
+
+                <input v-if="shipping_cost_type != 'free_shipping'" v-model="shipping_cost" :id="`shipping-cost-${ruleNo}`" placeholder="0.00" type="number" step="0.001">
+
+                <template v-if="['based_on_weight', 'based_on_quantity'].includes(shipping_cost_type)">
+                    <span style="margin-inline: 5px;font-size: 20px;position:relative;top:2px">+</span>
+                    <input v-model="shipping_cost_extra_charge" placeholder="<?php esc_html_e('Extra charge', 'advanced-rule-based-shipping'); ?>" type="number" step="0.001" style="width: 120px">
+                </template>
+            </td>
+        </tr>
+
+        <tr v-if="['based_on_weight', 'based_on_quantity'].includes(shipping_cost_type)">
+            <th class="vcenter">
+                <?php esc_html_e('Min & Max Shipping Cost', 'advanced-rule-based-shipping'); ?>
+            </th>
+            <td>
+                <input v-model="min_shipping_cost" placeholder="<?php echo esc_attr('Min', 'advanced-rule-based-shipping'); ?>" type="number" step="0.001" min="0">
+                <input v-model="max_shipping_cost" placeholder="<?php echo esc_attr('Max', 'advanced-rule-based-shipping'); ?>" type="number" step="0.001">
             </td>
         </tr>
 

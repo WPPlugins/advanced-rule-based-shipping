@@ -146,10 +146,14 @@ final class Admin {
 		wp_localize_script('advanced-rule-based-shipping', 'advanced_rule_based_shipping_admin', array(
 			'ajax_url' => admin_url('admin-ajax.php'),
 			'countries' => $wc_countries->get_countries(),
+			'rule_values' => Utils::get_rule_values(),
 			'condition_values' => Utils::get_condition_values(),
 			'condition_ui_values' => Utils::get_condition_ui_values(),
+			'select2_values_map' => Utils::get_select2_values_map(),
+			'shipping_cost_types' => Utils::get_shipping_cost_types(),
 			'nonce_select2_data' => wp_create_nonce('_nonce_advanced_rule_based_shipping/get_select2_data'),
 			'i10n' => array(
+				'copy' => __('copy', 'advanced-rule-based-shipping'),
 				'delete_rule_warning' => __('Do you want to delete this shipping rule?', 'advanced-rule-based-shipping'),
 				'delete_condition_warning' => __('Do you want to delete this condition?', 'advanced-rule-based-shipping'),
 				'restrict_delete_rule' => __('Shipping method attached with this shipping rule. You can\'t delete this rule. Please remove this shipping rule from shipping methods before deleting.', 'advanced-rule-based-shipping'),
@@ -219,8 +223,8 @@ final class Admin {
 				$search_args['search'] = $search_term;
 			}
 
-			if (isset($_POST['term_ids']) && is_array($_POST['term_ids'])) {
-				$search_args['include'] = array_map('absint', $_POST['term_ids']);
+			if (isset($_POST['ids']) && is_array($_POST['ids'])) {
+				$search_args['include'] = array_map('absint', $_POST['ids']);
 			}
 
 			$terms = get_terms($search_args);
@@ -235,8 +239,8 @@ final class Admin {
 				$search_args['search'] = $search_term;
 			}
 
-			if (isset($_POST['user_ids']) && is_array($_POST['user_ids'])) {
-				$search_args['include'] = array_map('absint', $_POST['user_ids']);
+			if (isset($_POST['ids']) && is_array($_POST['ids'])) {
+				$search_args['include'] = array_map('absint', $_POST['ids']);
 			}
 
 			$get_users = get_users($search_args);

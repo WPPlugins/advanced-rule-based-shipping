@@ -108,6 +108,7 @@ final class Shipping_Rule {
 			'ID' => $this->id,
 			'post_type' => self::POST_TYPE,
 			'post_title' => $this->title,
+			'post_date' => gmdate('Y-m-d H:i:s'),
 			'post_content' => wp_json_encode($this->rules)
 		);
 
@@ -157,18 +158,7 @@ final class Shipping_Rule {
 	 */
 	public function get_sanitize_rules() {
 		return array_map(function ($rule) {
-			$rule = wp_parse_args($rule, array(
-				'disabled' => '',
-				'title' => '',
-				'description' => '',
-				'cost' => 0.00,
-				'active_on' => 'immediately',
-				'condition_relationship' => 'match_all',
-				'conditions' => array()
-			));
-
-			$rule['cost'] = floatval($rule['cost']);
-			return $rule;
+			return wp_parse_args($rule, Utils::get_rule_values());
 		}, $this->rules);
 	}
 
@@ -179,9 +169,18 @@ final class Shipping_Rule {
 	 * @return array
 	 */
 	public function get_active_rules() {
-		return array_filter($this->get_sanitize_rules(), function ($rule) {
-			return false == $rule['disabled'];
+		$rules = array_filter($this->get_sanitize_rules(), function ($rule) {
+			if ('start_after_date' === $rule['active_on']) {
+				$active_on_date = strtotime($rule['start_after_date']);
+				if ($active_on_date && $active_on_date > current_time('timestamp')) {
+					return false;
+				}
+			}
+
+			return false == $rule['disabled'] && $rule['conditions'] > 0;
 		});
+
+		return $rules;
 	}
 
 	/**

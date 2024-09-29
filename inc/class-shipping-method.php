@@ -186,12 +186,8 @@ class Shipping_Method extends \WC_Shipping_Method {
 		}
 
 		$rules = array_map(function ($rule) {
-			if (!isset($rule['conditions']) || !is_array($rule['conditions'])) {
-				$rule['conditions'] = array();
-			}
-
 			$matched_conditions = array_filter($rule['conditions'], function ($condition) {
-				return apply_filters('advanced_rule_based_shipping/condition_matched', false, $condition);
+				return apply_filters('advanced_rule_based_shipping/condition_matched', false, wp_parse_args($condition, Utils::get_condition_values()));
 			});
 
 			$rule['matched_conditions'] = count($matched_conditions);
@@ -215,8 +211,56 @@ class Shipping_Method extends \WC_Shipping_Method {
 			return false;
 		}
 
+		array_walk($matched_rules, function (&$rule) {
+			//unset($rule['conditions']);
+			if (empty($rule['shipping_cost_operator'])) {
+				$rule['shipping_cost_operator'] = 'multiply';
+			}
+
+			$shipping_cost = floatval($rule['shipping_cost']);
+
+			if (in_array($rule['shipping_cost_type'], array('based_on_weight', 'based_on_quantity'))) {
+				$shipping_cost_type_value = 0.00;
+				if ('based_on_weight' === $rule['shipping_cost_type']) {
+					$shipping_cost_type_value = WC()->cart->cart_contents_weight;
+				}
+
+				if ('based_on_quantity' === $rule['shipping_cost_type']) {
+					$shipping_cost_type_value = WC()->cart->get_cart_contents_count();
+				}
+
+				if (0 != $shipping_cost) {
+					if ('multiply' === $rule['shipping_cost_operator']) {
+						$shipping_cost = $shipping_cost_type_value * $shipping_cost;
+					}
+
+					if ('divide' === $rule['shipping_cost_operator']) {
+						$shipping_cost = $shipping_cost_type_value / $shipping_cost;
+					}
+				}
+
+				$shipping_cost = $shipping_cost + floatval($rule['shipping_cost_extra_charge']);
+
+				$min_shipping_cost = floatval($rule['min_shipping_cost']);
+				if ($shipping_cost < $min_shipping_cost) {
+					$shipping_cost = $min_shipping_cost;
+				}
+
+				$max_shipping_cost = strlen($rule['max_shipping_cost']) == 0 ? $shipping_cost : floatval($rule['max_shipping_cost']);
+				if ($shipping_cost > $max_shipping_cost) {
+					$shipping_cost = $max_shipping_cost;
+				}
+			}
+
+			if ('free_shipping' == $rule['shipping_cost_type']) {
+				$shipping_cost = 0.00;
+			}
+
+			$rule['shipping_cost'] = $shipping_cost;
+		});
+
 		usort($matched_rules, function ($a, $b) {
-			return $a['cost'] > $b['cost'] ? -1 : 1;
+			return $a['shipping_cost'] > $b['shipping_cost'] ? -1 : 1;
 		});
 
 		usort($matched_rules, function ($a, $b) {
@@ -240,7 +284,7 @@ class Shipping_Method extends \WC_Shipping_Method {
 			'package' => $package,
 			'id' => $this->get_rate_id(),
 			'label' => $this->matched_rule['title'],
-			'cost' => floatval($this->matched_rule['cost']),
+			'cost' => floatval($this->matched_rule['shipping_cost']),
 		);
 
 		$this->add_rate($rate);

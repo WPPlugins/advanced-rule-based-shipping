@@ -36,8 +36,8 @@ final class Cart_Products {
 	public function condition_values($values) {
 		return array_merge($values, array(
 			'tags' => [],
+			'products' => [],
 			'categories' => [],
-			'cart_products' => [],
 			'shipping_classes' => [],
 		));
 	}
@@ -53,12 +53,7 @@ final class Cart_Products {
 			'hold_tags' => [],
 			'hold_products' => [],
 			'hold_categories' => [],
-			'hold_shipping_classes' => [],
-
-			'loading_tags' => false,
-			'loading_products' => false,
-			'loading_categories' => false,
-			'loading_shipping_classes' => false,
+			'hold_shipping_classes' => []
 		));
 	}
 
@@ -70,11 +65,11 @@ final class Cart_Products {
 	 */
 	public function filters($matched, $rule) {
 		if ('cart_products:products' === $rule['type']) {
-			$rule_cart_products = isset($rule['cart_products']) && is_array($rule['cart_products']) ? $rule['cart_products'] : array();
+			$rule_cart_products = isset($rule['products']) && is_array($rule['products']) ? $rule['products'] : array();
 
 			$cart_products = [];
 			foreach (WC()->cart->get_cart() as $item) {
-				$cart_products[] = $item['data']->get_id();
+				$cart_products[] = $item['product_id'];
 			}
 
 			$cart_products = array_unique(array_filter($cart_products));
@@ -98,7 +93,7 @@ final class Cart_Products {
 
 			$cart_terms = [];
 			foreach (WC()->cart->get_cart() as $item) {
-				$cart_terms = array_merge($cart_terms, wc_get_product_term_ids($item['data']->get_id(), 'product_cat'));
+				$cart_terms = array_merge($cart_terms, wc_get_product_term_ids($item['product_id'], 'product_cat'));
 			}
 
 			$matched_items = array_intersect($cart_terms, $rule_terms);
@@ -120,7 +115,7 @@ final class Cart_Products {
 			
 			$cart_terms = [];
 			foreach (WC()->cart->get_cart() as $item) {
-				$cart_terms = array_merge($cart_terms, wc_get_product_term_ids($item['data']->get_id(), 'product_tag'));
+				$cart_terms = array_merge($cart_terms, wc_get_product_term_ids($item['product_id'], 'product_tag'));
 			}
 
 			$matched_items = array_intersect($cart_terms, $rule_terms);
@@ -171,15 +166,21 @@ final class Cart_Products {
 	 * @since 1.0.0
 	 * @return void
 	 */
-	public function products_template() { ?>
+	public function products_template() {
+		$values_map = Utils::get_select2_values_map(array(
+			'model' => 'products',
+			'hold_data' => 'hold_products',
+			'data_type' => 'post_type:product',
+		)); ?>
+
 		<template v-if="type == 'cart_products:products'">
 			<select v-model="operator">
 				<?php Utils::get_operators_options(array('any_in_list', 'all_in_list', 'not_in_list')); ?>
 			</select>
 
-			<div class="loading-indicator" v-if="loading_products"></div>
-			<select class="select2-flex1" ref="select2_ajax" multiple v-else data-placeholder="<?php esc_html_e('Products', 'advanced-rule-based-shipping'); ?>" data-model="cart_products" data-type="post_type:product">
-				<option v-for="product in get_ui_data_items('hold_products')" :value="product.id" :selected="cart_products.includes(product.id.toString())">{{product.name}}</option>
+			<div class="loading-indicator" v-if="loading"></div>
+			<select class="select2-flex1" ref="select2_ajax" multiple v-else data-values-map="<?php echo esc_attr(wp_json_encode($values_map)) ?>" data-placeholder="<?php esc_html_e('Products', 'advanced-rule-based-shipping'); ?>">
+				<option v-for="product in get_ui_data_items('hold_products')" :value="product.id" :selected="products.includes(product.id.toString())">{{product.name}}</option>
 			</select>
 		</template>
 	<?php
@@ -191,14 +192,20 @@ final class Cart_Products {
 	 * @since 1.0.0
 	 * @return void
 	 */
-	public function tags_template() { ?>
+	public function tags_template() {
+		$values_map = Utils::get_select2_values_map(array(
+			'model' => 'tags',
+			'hold_data' => 'hold_tags',
+			'data_type' => 'taxonomy:product_tag',
+		)); ?>
+
 		<template v-if="type == 'cart_products:tags'">
 			<select v-model="operator">
 				<?php Utils::get_operators_options(array('any_in_list', 'all_in_list', 'not_in_list')); ?>
 			</select>
 
-			<div class="loading-indicator" v-if="loading_tags"></div>
-			<select class="select2-flex1" ref="select2_ajax" multiple v-else data-placeholder="<?php esc_html_e('Tags', 'advanced-rule-based-shipping'); ?>" data-model="tags" data-type="taxonomy:product_tag">
+			<div class="loading-indicator" v-if="loading"></div>
+			<select class="select2-flex1" ref="select2_ajax" multiple v-else data-values-map="<?php echo esc_attr(wp_json_encode($values_map)) ?>" data-placeholder="<?php esc_html_e('Tags', 'advanced-rule-based-shipping'); ?>">
 				<option v-for="tag in get_ui_data_items('hold_tags')" :value="tag.id" :selected="tags.includes(tag.id.toString())">{{tag.name}}</option>
 			</select>
 		</template>
@@ -211,14 +218,20 @@ final class Cart_Products {
 	 * @since 1.0.0
 	 * @return void
 	 */
-	public function categories_template() { ?>
+	public function categories_template() {
+		$values_map = Utils::get_select2_values_map(array(
+			'model' => 'categories',
+			'hold_data' => 'hold_categories',
+			'data_type' => 'taxonomy:product_cat',
+		)); ?>
+
 		<template v-if="type == 'cart_products:categories'">
 			<select v-model="operator">
 				<?php Utils::get_operators_options(array('any_in_list', 'all_in_list', 'not_in_list')); ?>
 			</select>
 
-			<div class="loading-indicator" v-if="loading_categories"></div>
-			<select class="select2-flex1" ref="select2_ajax" multiple v-else data-placeholder="<?php esc_html_e('Categories', 'advanced-rule-based-shipping'); ?>" data-model="categories" data-type="taxonomy:product_cat">
+			<div class="loading-indicator" v-if="loading"></div>
+			<select class="select2-flex1" ref="select2_ajax" multiple v-else data-values-map="<?php echo esc_attr(wp_json_encode($values_map)) ?>" data-placeholder="<?php esc_html_e('Categories', 'advanced-rule-based-shipping'); ?>">
 				<option v-for="category in get_ui_data_items('hold_categories')" :value="category.id" :selected="categories.includes(category.id.toString())">{{category.name}}</option>
 			</select>
 		</template>
@@ -231,14 +244,20 @@ final class Cart_Products {
 	 * @since 1.0.0
 	 * @return void
 	 */
-	public function shipping_classes_template() { ?>
+	public function shipping_classes_template() {
+		$values_map = Utils::get_select2_values_map(array(
+			'model' => 'shipping_classes',
+			'hold_data' => 'hold_shipping_classes',
+			'data_type' => 'taxonomy:product_shipping_class',
+		)); ?>
+
 		<template v-if="type == 'cart_products:shipping_classes'">
 			<select v-model="operator">
 				<?php Utils::get_operators_options(array('any_in_list', 'all_in_list', 'not_in_list')); ?>
 			</select>
 
-			<div class="loading-indicator" v-if="loading_shipping_classes"></div>
-			<select class="select2-flex1" ref="select2_ajax" multiple v-else data-placeholder="<?php esc_html_e('Shipping Classes', 'advanced-rule-based-shipping'); ?>" data-model="shipping_classes" data-type="taxonomy:product_shipping_class">
+			<div class="loading-indicator" v-if="loading"></div>
+			<select class="select2-flex1" ref="select2_ajax" multiple v-else data-values-map="<?php echo esc_attr(wp_json_encode($values_map)) ?>" data-placeholder="<?php esc_html_e('Shipping Classes', 'advanced-rule-based-shipping'); ?>">
 				<option v-for="shipping_class in get_ui_data_items('hold_shipping_classes')" :value="shipping_class.id" :selected="shipping_classes.includes(shipping_class.id.toString())">{{shipping_class.name}}</option>
 			</select>
 		</template>

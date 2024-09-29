@@ -27,7 +27,7 @@ final class Order_History {
 	 * @return void
 	 */
 	public function first_purchase_template() { ?>
-		<div class="advanced-rule-based-shipping-locked-fields" style="min-width: 400px;" v-if="type == 'order_history:first_purchase'">
+		<div class="advanced-rule-based-shipping-locked-fields" v-if="type == 'order_history:first_purchase'">
 			<select>
 				<option value="yes"><?php esc_html_e('Yes', 'advanced-rule-based-shipping'); ?></option>
 				<option value="no"><?php esc_html_e('No', 'advanced-rule-based-shipping'); ?></option>

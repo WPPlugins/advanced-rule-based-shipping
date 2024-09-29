@@ -46,6 +46,34 @@ class Utils {
 	}
 
 	/**
+	 * Get rule values
+	 * 
+	 * @since 1.0.1
+	 * @return array
+	 */
+	public static function get_rule_values() {
+		$values = apply_filters('advanced_rule_based_shipping/rule_values', array());
+
+		return array_merge($values, array(
+			'disabled' => false,
+			'title' => '',
+			'description' => '',
+			'collapse' => false,
+			'private_note' => '',
+			'shipping_cost' => '',
+			'conditions' => array(),
+			'active_on' => 'immediately',
+			'start_after_date' => '',
+			'shipping_cost_extra_charge' => '',
+			'shipping_cost_type' => 'fixed_amount',
+			'shipping_cost_operator' => 'multiply',
+			'min_shipping_cost' => '',
+			'max_shipping_cost' => '',
+			'condition_relationship' => 'match_all',
+		));
+	}
+
+	/**
 	 * Get conditions values
 	 * 
 	 * @since 1.0.0
@@ -56,6 +84,7 @@ class Utils {
 
 		return array_merge($values, array(
 			'value' => '',
+			'value2' => '',
 			'type' => 'cart:subtotal',
 			'operator' => 'less_than',
 		));
@@ -68,7 +97,7 @@ class Utils {
 	 * @return array
 	 */
 	public static function get_condition_ui_values() {
-		return apply_filters('advanced_rule_based_shipping/condition_ui_values', array());
+		return apply_filters('advanced_rule_based_shipping/condition_ui_values', array('loading' => false));
 	}
 
 	/**
@@ -84,6 +113,7 @@ class Utils {
 			'less_than_or_equal' => __('Less than or equal ( <= )', 'advanced-rule-based-shipping'),
 			'greater_than_or_equal' => __('Greater than or equal ( >= )', 'advanced-rule-based-shipping'),
 			'greater_than' => __('Greater than ( > )', 'advanced-rule-based-shipping'),
+			'between_values' => __('Between values', 'advanced-rule-based-shipping'),
 			'any_in_list' => __('Any in list', 'advanced-rule-based-shipping'),
 			'all_in_list' => __('All in list', 'advanced-rule-based-shipping'),
 			'not_in_list' => __('Not in list', 'advanced-rule-based-shipping'),
@@ -299,6 +329,52 @@ class Utils {
 		});
 
 		return $group_conditions;
+	}
+
+	/**
+	 * Select2 ajax values map
+	 * 
+	 * @since 1.0.1
+	 * @return array
+	 */
+	public static function get_select2_values_map($args = null) {
+		return wp_parse_args($args, array(
+			'model' => 'placeholder',
+			'data_type' => 'data_type_placeholder',
+			'hold_data' => 'hold_data_placeholder',
+		));
+	}
+
+	/**
+	 * Get type of shipping cost
+	 * 
+	 * @since 1.0.1
+	 * @return array
+	 */
+	public static function get_shipping_cost_types() {
+		$types = apply_filters('advanced_rule_based_shipping/shipping_cost_types', array());
+
+		return array_merge($types, array(
+			'free_shipping' => __('Free shipping', 'advanced-rule-based-shipping'),
+			'fixed_amount' => __('Fixed amount', 'advanced-rule-based-shipping'),
+			'based_on_weight' => __('Based on weight', 'advanced-rule-based-shipping'),
+			'based_on_quantity' => __('Based on quantity', 'advanced-rule-based-shipping'),
+		));
+	}
+
+	/**
+	 * Get shipping cost operator
+	 * 
+	 * @since 1.0.1
+	 * @return array
+	 */
+	public static function get_shipping_cost_operators() {
+		$operators = apply_filters('advanced_rule_based_shipping/shipping_cost_operators', array());
+
+		return array_merge($operators, array(
+			'multiply' => __('Multiply', 'advanced-rule-based-shipping'),
+			'divide' => __('Divide', 'advanced-rule-based-shipping'),
+		));
 	}
 
 	/**

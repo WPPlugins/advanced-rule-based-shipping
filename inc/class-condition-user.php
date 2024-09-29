@@ -48,7 +48,6 @@ final class User {
 	public function ui_values($values) {
 		return array_merge($values, array(
 			'hold_users' => [],
-			'loading_users' => false,
 		));
 	}
 
@@ -90,14 +89,20 @@ final class User {
 	 * @since 1.0.0
 	 * @return void
 	 */
-	public function users() { ?>
+	public function users() {
+		$values_map = Utils::get_select2_values_map(array(
+			'model' => 'users',
+			'data_type' => 'users',
+			'hold_data' => 'hold_users',
+		)); ?>
+
 		<template v-if="type == 'user:users'">
 			<select v-model="operator">
 				<?php Utils::get_operators_options(array('any_in_list', 'not_in_list')); ?>
 			</select>
 
-			<div class="input-field-loading" v-if="loading_users"></div>
-			<select ref="select2_ajax" multiple v-else data-placeholder="<?php esc_html_e('Select users', 'advanced-rule-based-shipping'); ?>" data-model="users" data-type="users">
+			<div class="input-field-loading" v-if="loading"></div>
+			<select ref="select2_ajax" multiple v-else data-values-map="<?php echo esc_attr(wp_json_encode($values_map)) ?>" data-placeholder="<?php esc_html_e('Select users', 'advanced-rule-based-shipping'); ?>">
 				<option v-for="user in get_ui_data_items('hold_users')" :value="user.id" :selected="users.includes(user.id.toString())">{{user.name}}</option>
 			</select>
 		</template>

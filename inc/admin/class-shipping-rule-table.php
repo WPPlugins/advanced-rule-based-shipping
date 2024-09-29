@@ -3,7 +3,7 @@
 namespace Advanced_Rule_Based_Shipping\Admin;
 
 use Advanced_Rule_Based_Shipping\Shipping_Rule;
-
+use Advanced_Rule_Based_Shipping\Utils;
 
 if (!defined('ABSPATH')) {
 	exit;
@@ -150,11 +150,24 @@ class Shipping_Rules_Table extends \WP_List_Table {
 	 * @return void
 	 */
 	public function column_rules($shipping_rule) {
-		$active_rules = $shipping_rule->get_sanitize_rules();
+		$active_rules = $shipping_rule->get_active_rules();
+
+		$shipping_cost_types = Utils::get_shipping_cost_types();
 
 		$rules_line = array();
 		foreach ($active_rules as $rule) {
-			$rules_line[] = sprintf('<li>%s - %s</li>', $rule['title'], wc_price($rule['cost']));
+			$shipping_cost_data = wc_price($rule['shipping_cost']);
+			if ('free_shipping' == $rule['shipping_cost_type']) {
+				$shipping_cost_data = wc_price(0.00);
+			}
+
+			if (!in_array($rule['shipping_cost_type'], array('free_shipping', 'fiexed_amount'))) {
+				$shipping_cost_data = $rule['shipping_cost'] . ' + ' . wc_price($rule['shipping_cost_extra_charge']);
+			}
+
+			$cost_type = $rule['shipping_cost_type'];
+			$below_line = isset($shipping_cost_types[$cost_type]) ? $shipping_cost_types[$cost_type] : '';
+			$rules_line[] = sprintf('<li>%s (%s) <div class="shipping-cost-type">%s</div></li>', $rule['title'], $shipping_cost_data, $below_line);
 		}
 
 		if (count($rules_line) === 0) {
