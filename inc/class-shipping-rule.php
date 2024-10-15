@@ -78,9 +78,30 @@ final class Shipping_Rule {
 		$this->title = $shipping_rule->post_title;
 
 		$rules = json_decode($shipping_rule->post_content, true);
-		if (is_array($rules)) {
-			$this->rules = $rules;
+		if (!is_array($rules)) {
+			$rules = [];
 		}
+
+		foreach ($rules as $rule_key => $rule) {
+			$conditions = isset($rule['conditions']) && is_array($rule['conditions']) ? $rule['conditions'] : [];
+
+			$conditions = array_map(function ($condition) {
+				if ('between_values' === $condition['operator']) {
+					$condition['operator'] = 'between';
+				}
+
+				//error_log(print_r($condition, true));
+
+				return $condition;
+			}, $conditions);
+
+			$rules[$rule_key]['conditions'] = $conditions;
+		}
+
+
+		//error_log(print_r($rules, true));
+
+		$this->rules = $rules;
 	}
 
 	/**

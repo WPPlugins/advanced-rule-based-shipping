@@ -108,7 +108,7 @@ if (!defined('ABSPATH')) {
 
                 <template v-if="['based_on_weight', 'based_on_quantity'].includes(shipping_cost_type)">
                     <span style="margin-inline: 5px;font-size: 20px;position:relative;top:2px">+</span>
-                    <input v-model="shipping_cost_extra_charge" placeholder="<?php esc_html_e('Extra charge', 'advanced-rule-based-shipping'); ?>" type="number" step="0.001" style="width: 120px">
+                    <input v-model="shipping_cost_extra_charge" title="<?php esc_html_e('Extra charge', 'advanced-rule-based-shipping'); ?>" placeholder="<?php esc_html_e('Extra charge', 'advanced-rule-based-shipping'); ?>" type="number" step="0.001" style="width: 120px">
                 </template>
             </td>
         </tr>
@@ -118,8 +118,8 @@ if (!defined('ABSPATH')) {
                 <?php esc_html_e('Min & Max Shipping Cost', 'advanced-rule-based-shipping'); ?>
             </th>
             <td>
-                <input v-model="min_shipping_cost" placeholder="<?php echo esc_attr('Min', 'advanced-rule-based-shipping'); ?>" type="number" step="0.001" min="0">
-                <input v-model="max_shipping_cost" placeholder="<?php echo esc_attr('Max', 'advanced-rule-based-shipping'); ?>" type="number" step="0.001">
+                <input v-model="min_shipping_cost" placeholder="<?php echo esc_attr('Min', 'advanced-rule-based-shipping'); ?>" type="number" step="0.001" min="0" title="<?php esc_html_e('Allow minimum shipping cost.', 'advanced-rule-based-shipping'); ?>">
+                <input v-model="max_shipping_cost" placeholder="<?php echo esc_attr('Max', 'advanced-rule-based-shipping'); ?>" type="number" step="0.001" min="0" title="<?php esc_html_e('Allow maximum shipping cost.', 'advanced-rule-based-shipping'); ?>">
             </td>
         </tr>
 

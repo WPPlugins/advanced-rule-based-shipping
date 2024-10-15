@@ -108,15 +108,18 @@ class Utils {
 	 */
 	public static function get_operators($operators = array()) {
 		$supported_operators = array(
-			'equal_to' => __('Equal To ( = )', 'advanced-rule-based-shipping'),
+			'equal_to' => __('Equal To', 'advanced-rule-based-shipping'),
 			'less_than' => __('Less than ( < )', 'advanced-rule-based-shipping'),
 			'less_than_or_equal' => __('Less than or equal ( <= )', 'advanced-rule-based-shipping'),
 			'greater_than_or_equal' => __('Greater than or equal ( >= )', 'advanced-rule-based-shipping'),
 			'greater_than' => __('Greater than ( > )', 'advanced-rule-based-shipping'),
-			'between_values' => __('Between values', 'advanced-rule-based-shipping'),
+			'between' => __('Between', 'advanced-rule-based-shipping'),
 			'any_in_list' => __('Any in list', 'advanced-rule-based-shipping'),
 			'all_in_list' => __('All in list', 'advanced-rule-based-shipping'),
 			'not_in_list' => __('Not in list', 'advanced-rule-based-shipping'),
+
+			'before' => __('Before', 'advanced-rule-based-shipping'),
+			'after' => __('After', 'advanced-rule-based-shipping'),
 		);
 
 		$return_operators = [];
@@ -221,23 +224,24 @@ class Utils {
 				'label' => __('Shipping Classes', 'advanced-rule-based-shipping'),
 			),
 
-			'date:weekly_days' => array(
+			/** Date field types */
+			'date:time' => array(
+				'group' => 'date',
+				'priority' => 5,
+				'label' => __('Time', 'advanced-rule-based-shipping'),
+			),
+			'date:date' => array(
 				'group' => 'date',
 				'priority' => 10,
-				'label' => __('Weekly Days', 'advanced-rule-based-shipping'),
+				'label' => __('Date', 'advanced-rule-based-shipping'),
 			),
-			'date:between_dates' => array(
+			'date:weekly_days' => array(
 				'group' => 'date',
 				'priority' => 15,
-				'is_pro' => true,
-				'label' => __('Between Dates', 'advanced-rule-based-shipping'),
-			),
-			'date:between_times' => array(
-				'group' => 'date',
-				'priority' => 20,
-				'label' => __('Between Times', 'advanced-rule-based-shipping'),
+				'label' => __('Weekly Days', 'advanced-rule-based-shipping'),
 			),
 
+			/** Billing  field types */
 			'billing:city' => array(
 				'group' => 'billing',
 				'priority' => 10,

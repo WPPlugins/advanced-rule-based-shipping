@@ -102,7 +102,7 @@ final class Cart {
 			return true;
 		}
 
-		if ('between_values' === $operator && $compare_value >= $value_one && $compare_value <= $value_two) {
+		if ('between' === $operator && $compare_value >= $value_one && $compare_value <= $value_two) {
 			return true;
 		}
 
@@ -152,11 +152,11 @@ final class Cart {
 	public function common_templates() { ?>
 		<template v-if="['cart:subtotal', 'cart:total_quantity', 'cart:total_weight'].includes(type)">
 			<select v-model="operator">
-				<?php Utils::get_operators_options(array('equal_to', 'less_than', 'less_than_or_equal', 'greater_than_or_equal', 'greater_than', 'between_values')); ?>
+				<?php Utils::get_operators_options(array('equal_to', 'less_than', 'less_than_or_equal', 'greater_than_or_equal', 'greater_than', 'between')); ?>
 			</select>
 
 			<input type="number" v-model="value" placeholder="<?php echo '0.00'; ?>" step="0.001">
-			<input v-if="operator == 'between_values'" type="number" v-model="value2" placeholder="<?php echo '0.00'; ?>" step="0.001">
+			<input v-if="operator == 'between'" type="number" v-model="value2" placeholder="<?php echo '0.00'; ?>" step="0.001">
 
 			<?php do_action('advanced_rule_based_shipping/cart_common_fields') ?>
 		</template>

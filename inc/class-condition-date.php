@@ -21,8 +21,8 @@ final class Date {
 		add_filter('advanced_rule_based_shipping/condition_values', array($this, 'condition_values'));
 
 		add_action('advanced_rule_based_shipping/condition_templates', array($this, 'weekly_days'));
-		add_action('advanced_rule_based_shipping/condition_templates', array($this, 'between_dates'));
-		add_action('advanced_rule_based_shipping/condition_templates', array($this, 'between_times'));
+		add_action('advanced_rule_based_shipping/condition_templates', array($this, 'time_template'));
+		add_action('advanced_rule_based_shipping/condition_templates', array($this, 'date_template'));
 	}
 
 	/**
@@ -33,6 +33,10 @@ final class Date {
 	 */
 	public function condition_values($values) {
 		return array_merge($values, array(
+			'time_one' => '',
+			'time_two' => '',
+			'date_one' => '',
+			'date_two' => '',
 			'weekly_days' => [],
 		));
 	}
@@ -60,7 +64,94 @@ final class Date {
 			}
 		}
 
+		if ('date:time' === $condition['type']) {
+			$time_one = strtotime($condition['time_one']);
+			if (false === $time_one) {
+				return $matched;
+			}
+
+			if ('before' === $operator) {
+				return current_time('timestamp') < $time_one;
+			}
+
+			if ('after' === $operator) {
+				return current_time('timestamp') > $time_one;
+			}
+
+			if ('between' === $operator) {
+				$time_two = strtotime($condition['time_two']);
+				if (false === $time_two) {
+					return $matched;
+				}
+
+				$current_time = current_time('timestamp');
+
+				return ($current_time >= $time_one && $current_time <= $time_two);
+			}
+		}
+
+		if ('date:date' === $condition['type']) {
+			$date_one = strtotime($condition['date_one']);
+			if (false === $date_one) {
+				return $matched;
+			}
+
+			if ('before' === $operator) {
+				return current_time('timestamp') < $date_one;
+			}
+
+			if ('after' === $operator) {
+				return current_time('timestamp') > $date_one;
+			}
+
+			if ('between' === $operator) {
+				$date_two = strtotime($condition['date_two']);
+				if (false === $date_two) {
+					return $matched;
+				}
+
+				$current_time = current_time('timestamp');
+				return ($current_time >= $date_one && $current_time <= $date_two);
+			}
+		}
+
 		return $matched;
+	}
+
+	/**
+	 * Add weekly days template of condition
+	 * 
+	 * @since 1.0.3
+	 * @return void
+	 */
+	public function time_template() { ?>
+		<template v-if="type == 'date:time'">
+			<select v-model="operator">
+				<?php Utils::get_operators_options(array('before', 'after', 'between')); ?>
+			</select>
+
+			<input type="time" v-model="time_one">
+			<input type="time" v-model="time_two" v-if="operator == 'between'">
+		</template>
+	<?php
+	}
+
+	/**
+	 * Add date template
+	 * 
+	 * @since 1.0.3
+	 * @return void
+	 */
+	public function date_template() { ?>
+		<template v-if="type == 'date:date'">
+			<select v-model="operator">
+				<?php Utils::get_operators_options(array('before', 'after', 'between')); ?>
+			</select>
+
+			<input type="datetime-local" v-model="date_one">
+			<input type="datetime-local" v-model="date_two" v-if="operator == 'between'">
+		</template>
+	<?php
 	}
 
 	/**
@@ -86,37 +177,5 @@ final class Date {
 			</select>
 		</template>
 	<?php
-	}
-
-	/**
-	 * Add between dates template of condition
-	 * 
-	 * @since 1.0.0
-	 * @return void
-	 */
-	public function between_dates() { ?>
-		<div class="advanced-rule-based-shipping-locked-fields" v-if="type == 'date:between_dates'">
-			<input type="datetime-local">
-			<input type="datetime-local">
-
-			<?php Utils::field_lock_message(); ?>
-		</div>
-	<?php
-	}
-
-	/**
-	 * Add between times template of condition template
-	 * 
-	 * @since 1.0.0
-	 * @return void
-	 */
-	public function between_times() { ?>
-		<div class="advanced-rule-based-shipping-locked-fields" v-if="type == 'date:between_times'">
-			<input type="time">
-			<input type="time">
-
-			<?php Utils::field_lock_message(); ?>
-		</div>
-<?php
 	}
 }
