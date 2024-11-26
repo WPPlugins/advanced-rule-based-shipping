@@ -182,8 +182,8 @@ final class Cart {
 			</select>
 
 			<div class="loading-indicator" v-if="loading"></div>
-			<select class="select2-flex1" ref="select2_ajax" multiple v-else data-values-map="<?php echo esc_attr(wp_json_encode($values_map)) ?>" data-placeholder="<?php esc_html_e('Coupons', 'advanced-rule-based-shipping'); ?>">
-				<option v-for="coupon in get_ui_data_items('hold_coupons')" :value="coupon.id" :selected="coupons.includes(coupon.id.toString())">{{coupon.name}}</option>
+			<select class="select2-flex1" v-model="coupons" ref="select2_ajax" multiple v-else data-values-map="<?php echo esc_attr(wp_json_encode($values_map)) ?>" data-placeholder="<?php esc_html_e('Coupons', 'advanced-rule-based-shipping'); ?>">
+				<option v-for="coupon in get_ui_data_items('hold_coupons')" :value="coupon.id">{{coupon.name}}</option>
 			</select>
 		</template>
 	<?php
@@ -198,9 +198,9 @@ final class Cart {
 	public function cart_common_fields() { ?>
 		<select v-model="cart_value_type">
 			<option value="in_cart"><?php esc_html_e('In Cart', 'advanced-rule-based-shipping'); ?></option>
-			<option disabled><?php esc_html_e('In Tags (Pro)', 'advanced-rule-based-shipping'); ?></option>
-			<option disabled><?php esc_html_e('In Categories (Pro)', 'advanced-rule-based-shipping'); ?></option>
-			<option disabled><?php esc_html_e('In Shipping Classes (Pro)', 'advanced-rule-based-shipping'); ?></option>
+			<?php foreach (\Advanced_Rule_Based_Shipping\Utils::get_product_taxonomies() as $tax_key => $taxonomy_data) : ?>
+				<option disabled><?php esc_html_e(sprintf(__('In %s (pro)', 'advanced-rule-based-shipping'), $taxonomy_data->label)); ?></option>
+			<?php endforeach; ?>
 		</select>
 <?php
 	}

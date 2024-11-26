@@ -176,6 +176,6 @@ final class Date {
 				<option value="saturday"><?php esc_html_e('Saturday', 'advanced-rule-based-shipping'); ?></option>
 			</select>
 		</template>
-	<?php
+<?php
 	}
 }

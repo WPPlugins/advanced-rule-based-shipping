@@ -114,10 +114,10 @@ final class Admin {
 	 * @return void
 	 */
 	public function register_scripts() {
-		if (defined('ADVANCED_RULE_BASED_SHIPPING_DEV')) {
-			wp_register_script('advanced-rule-based-shipping-vue', ADVANCED_RULE_BASED_SHIPPING_URI . 'assets/vue.js', [], '3.4.21', true);
+		if (defined('CODIEPRESS_DEVELOPMENT')) {
+			wp_register_script('advanced-rule-based-shipping-vue', ADVANCED_RULE_BASED_SHIPPING_URI . 'assets/vue.js', [], '3.5.12', true);
 		} else {
-			wp_register_script('advanced-rule-based-shipping-vue', ADVANCED_RULE_BASED_SHIPPING_URI . 'assets/vue.min.js', [], '3.4.21', true);
+			wp_register_script('advanced-rule-based-shipping-vue', ADVANCED_RULE_BASED_SHIPPING_URI . 'assets/vue.min.js', [], '3.5.12', true);
 		}
 	}
 

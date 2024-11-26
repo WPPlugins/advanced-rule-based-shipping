@@ -86,7 +86,7 @@ class Utils {
 			'value' => '',
 			'value2' => '',
 			'type' => 'cart:subtotal',
-			'operator' => 'less_than',
+			'operator' => 'greater_than',
 		));
 	}
 
@@ -207,21 +207,6 @@ class Utils {
 				'group' => 'cart_products',
 				'priority' => 5,
 				'label' => __('Products', 'advanced-rule-based-shipping'),
-			),
-			'cart_products:categories' => array(
-				'group' => 'cart_products',
-				'priority' => 10,
-				'label' => __('Categories', 'advanced-rule-based-shipping'),
-			),
-			'cart_products:tags' => array(
-				'group' => 'cart_products',
-				'priority' => 15,
-				'label' => __('Tags', 'advanced-rule-based-shipping'),
-			),
-			'cart_products:shipping_classes' => array(
-				'group' => 'cart_products',
-				'priority' => 20,
-				'label' => __('Shipping Classes', 'advanced-rule-based-shipping'),
 			),
 
 			/** Date field types */
@@ -409,5 +394,29 @@ class Utils {
 		} else {
 			echo '<div class="locked-message">Get the <a target="_blank" :href="get_pro_link">pro version</a> for unlock this feature.</div>';
 		}
+	}
+
+	/**
+	 * Get registered taxonomies of product
+	 * 
+	 * @since 1.0.4
+	 * @return array
+	 */
+	public static function get_product_taxonomies() {
+		$taxonomies = get_object_taxonomies('product', 'objects');
+		foreach ($taxonomies as $tax_slug => $taxonomy) {
+			if (false === $taxonomy->public) {
+				unset($taxonomies[$tax_slug]);
+			}
+		}
+
+		$taxonomies = array_map(function ($taxonomy) {
+			return (object) array(
+				'slug' => $taxonomy->name,
+				'label' => $taxonomy->label,
+			);
+		}, $taxonomies);
+
+		return $taxonomies;
 	}
 }

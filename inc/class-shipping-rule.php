@@ -86,20 +86,37 @@ final class Shipping_Rule {
 			$conditions = isset($rule['conditions']) && is_array($rule['conditions']) ? $rule['conditions'] : [];
 
 			$conditions = array_map(function ($condition) {
+				$condition = wp_parse_args($condition, Utils::get_condition_values());
 				if ('between_values' === $condition['operator']) {
 					$condition['operator'] = 'between';
 				}
 
-				//error_log(print_r($condition, true));
+				if ('cart_products:categories' === $condition['type']) {
+					$condition['type'] = 'cart_products:product_cat';
+					if (isset($condition['categories']) && is_array($condition['categories'])) {
+						$condition['cart_products_product_cat'] = $condition['categories'];
+					}
+				}
 
-				return $condition;
+				if ('cart_products:tags' === $condition['type']) {
+					$condition['type'] = 'cart_products:product_tag';
+					if (isset($condition['tags']) && is_array($condition['tags'])) {
+						$condition['cart_products_product_tag'] = $condition['tags'];
+					}
+				}
+
+				if ('cart_products:shipping_classes' === $condition['type']) {
+					$condition['type'] = 'cart_products:product_shipping_class';
+					if (isset($condition['shipping_classes']) && is_array($condition['shipping_classes'])) {
+						$condition['cart_products_product_shipping_class'] = $condition['shipping_classes'];
+					}
+				}
+
+				return apply_filters('advanced_rule_based_shipping/migrate_data', $condition);
 			}, $conditions);
 
 			$rules[$rule_key]['conditions'] = $conditions;
 		}
-
-
-		//error_log(print_r($rules, true));
 
 		$this->rules = $rules;
 	}

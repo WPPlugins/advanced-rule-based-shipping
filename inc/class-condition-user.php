@@ -101,9 +101,9 @@ final class User {
 				<?php Utils::get_operators_options(array('any_in_list', 'not_in_list')); ?>
 			</select>
 
-			<div class="input-field-loading" v-if="loading"></div>
-			<select ref="select2_ajax" multiple v-else data-values-map="<?php echo esc_attr(wp_json_encode($values_map)) ?>" data-placeholder="<?php esc_html_e('Select users', 'advanced-rule-based-shipping'); ?>">
-				<option v-for="user in get_ui_data_items('hold_users')" :value="user.id" :selected="users.includes(user.id.toString())">{{user.name}}</option>
+			<div class="loading-indicator" v-if="loading"></div>
+			<select ref="select2_ajax" v-model="users" multiple v-else data-values-map="<?php echo esc_attr(wp_json_encode($values_map)) ?>" data-placeholder="<?php esc_html_e('Select users', 'advanced-rule-based-shipping'); ?>">
+				<option v-for="user in get_ui_data_items('hold_users')" :value="user.id">{{user.name}}</option>
 			</select>
 		</template>
 	<?php
