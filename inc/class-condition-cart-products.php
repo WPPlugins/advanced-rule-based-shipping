@@ -171,11 +171,11 @@ final class Cart_Products {
 	 * @return void
 	 */
 	public function products_template() {
-		$values_map = Utils::get_select2_values_map(array(
+		$values_map = array(
 			'model' => 'products',
 			'hold_data' => 'hold_products',
 			'data_type' => 'post_type:product',
-		)); ?>
+		); ?>
 
 		<template v-if="type == 'cart_products:products'">
 			<select v-model="operator">
@@ -183,7 +183,7 @@ final class Cart_Products {
 			</select>
 
 			<div class="loading-indicator" v-if="loading"></div>
-			<select class="select2-flex1" v-model="products" ref="select2_ajax" multiple v-else data-values-map="<?php echo esc_attr(wp_json_encode($values_map)) ?>" data-placeholder="<?php esc_html_e('Products', 'advanced-rule-based-shipping'); ?>">
+			<select class="select2-flex1" v-model="products" ref="select2_ajax" multiple v-else data-select2-map="<?php echo esc_attr(wp_json_encode($values_map)) ?>" data-placeholder="<?php esc_html_e('Products', 'advanced-rule-based-shipping'); ?>">
 				<option v-for="product in get_ui_data_items('hold_products')" :value="product.id">{{product.name}}</option>
 			</select>
 		</template>
@@ -210,7 +210,7 @@ final class Cart_Products {
 				</select>
 
 				<div class="loading-indicator" v-if="loading"></div>
-				<select class="select2-flex1" v-model="cart_products_<?php echo esc_attr($tax_key); ?>" ref="select2_ajax" data-values-map="<?php echo esc_attr(wp_json_encode($data_map_values)) ?>" multiple v-else data-placeholder="<?php echo esc_attr($taxonomy->label); ?>">
+				<select class="select2-flex1" v-model="cart_products_<?php echo esc_attr($tax_key); ?>" ref="select2_ajax" data-select2-map="<?php echo esc_attr(wp_json_encode($data_map_values)) ?>" multiple v-else data-placeholder="<?php echo esc_attr($taxonomy->label); ?>">
 					<option v-for="tag in get_ui_data_items('hold_cart_products_<?php echo esc_attr($tax_key) ?>')" :value="tag.id">{{tag.name}}</option>
 				</select>
 			</template>

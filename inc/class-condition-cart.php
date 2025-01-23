@@ -53,13 +53,33 @@ final class Cart {
 	}
 
 	/**
+	 * Get total volume from cart
+	 * 
+	 * @since 1.0.6
+	 * @return float
+	 */
+	public function get_total_cart_volume() {
+		$cart = WC()->cart->get_cart();
+		$total_volume = 0;
+
+		foreach ($cart as $cart_item) {
+			$product = $cart_item['data'];
+			$quantity = $cart_item['quantity'];
+			$product_volume = Utils::get_volume_of_product($product);
+			$total_volume += $product_volume * $quantity;
+		}
+
+		return $total_volume;
+	}
+
+	/**
 	 * Cart related condition filters
 	 * 
 	 * @since 1.0.0
 	 * @return boolean
 	 */
 	public function common_filters($matched, $condition) {
-		if (!in_array($condition['type'], array('cart:subtotal', 'cart:total_quantity', 'cart:total_weight'))) {
+		if (!in_array($condition['type'], array('cart:subtotal', 'cart:total_quantity', 'cart:total_weight', 'cart:total_volume'))) {
 			return $matched;
 		}
 
@@ -78,6 +98,10 @@ final class Cart {
 
 		if ('cart:total_weight' === $condition['type']) {
 			$compare_value = WC()->cart->cart_contents_weight;
+		}
+
+		if ('cart:total_volume' === $condition['type']) {
+			$compare_value = $this->get_total_cart_volume();
 		}
 
 		$compare_value = apply_filters('advanced_rule_based_shipping/cart_compare_value', $compare_value, $condition);
@@ -150,7 +174,7 @@ final class Cart {
 	 * @return void
 	 */
 	public function common_templates() { ?>
-		<template v-if="['cart:subtotal', 'cart:total_quantity', 'cart:total_weight'].includes(type)">
+		<template v-if="['cart:subtotal', 'cart:total_quantity', 'cart:total_weight', 'cart:total_volume'].includes(type)">
 			<select v-model="operator">
 				<?php Utils::get_operators_options(array('equal_to', 'less_than', 'less_than_or_equal', 'greater_than_or_equal', 'greater_than', 'between')); ?>
 			</select>
@@ -170,11 +194,11 @@ final class Cart {
 	 * @return void
 	 */
 	public function coupon_template() {
-		$values_map = Utils::get_select2_values_map(array(
+		$values_map = array(
 			'model' => 'coupons',
 			'hold_data' => 'hold_coupons',
 			'data_type' => 'post_type:shop_coupon',
-		)); ?>
+		); ?>
 
 		<template v-if="type == 'cart:coupons'">
 			<select v-model="operator">
@@ -182,7 +206,7 @@ final class Cart {
 			</select>
 
 			<div class="loading-indicator" v-if="loading"></div>
-			<select class="select2-flex1" v-model="coupons" ref="select2_ajax" multiple v-else data-values-map="<?php echo esc_attr(wp_json_encode($values_map)) ?>" data-placeholder="<?php esc_html_e('Coupons', 'advanced-rule-based-shipping'); ?>">
+			<select class="select2-flex1" v-model="coupons" ref="select2_ajax" multiple v-else data-select2-map="<?php echo esc_attr(wp_json_encode($values_map)) ?>" data-placeholder="<?php esc_html_e('Coupons', 'advanced-rule-based-shipping'); ?>">
 				<option v-for="coupon in get_ui_data_items('hold_coupons')" :value="coupon.id">{{coupon.name}}</option>
 			</select>
 		</template>

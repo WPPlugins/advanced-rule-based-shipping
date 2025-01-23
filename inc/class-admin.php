@@ -149,7 +149,6 @@ final class Admin {
 			'rule_values' => Utils::get_rule_values(),
 			'condition_values' => Utils::get_condition_values(),
 			'condition_ui_values' => Utils::get_condition_ui_values(),
-			'select2_values_map' => Utils::get_select2_values_map(),
 			'shipping_cost_types' => Utils::get_shipping_cost_types(),
 			'nonce_select2_data' => wp_create_nonce('_nonce_advanced_rule_based_shipping/get_select2_data'),
 			'i10n' => array(

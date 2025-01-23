@@ -196,9 +196,16 @@ class Utils {
 				'priority' => 20,
 				'label' => __('Total weight', 'advanced-rule-based-shipping'),
 			),
-			'cart:coupons' => array(
+
+			'cart:total_volume' => array(
 				'group' => 'cart',
 				'priority' => 25,
+				'label' => __('Total volume', 'advanced-rule-based-shipping'),
+			),
+
+			'cart:coupons' => array(
+				'group' => 'cart',
+				'priority' => 30,
 				'label' => __('Coupons', 'advanced-rule-based-shipping'),
 			),
 
@@ -321,20 +328,6 @@ class Utils {
 	}
 
 	/**
-	 * Select2 ajax values map
-	 * 
-	 * @since 1.0.1
-	 * @return array
-	 */
-	public static function get_select2_values_map($args = null) {
-		return wp_parse_args($args, array(
-			'model' => 'placeholder',
-			'data_type' => 'data_type_placeholder',
-			'hold_data' => 'hold_data_placeholder',
-		));
-	}
-
-	/**
 	 * Get type of shipping cost
 	 * 
 	 * @since 1.0.1
@@ -418,5 +411,58 @@ class Utils {
 		}, $taxonomies);
 
 		return $taxonomies;
+	}
+
+	/**
+	 * Get total volume of a product
+	 * 
+	 * @since 1.0.6
+	 * @return float
+	 */
+	public static function get_volume_of_product($_product, $quantity = 1) {
+		$length = $_product->get_length();
+		$width = $_product->get_width();
+		$height = $_product->get_height();
+
+		if (is_numeric($length) && is_numeric($width) && is_numeric($height)) {
+			return $length * $width * $height * $quantity;
+		}
+
+		return 0;
+	}
+
+	/**
+	 * Get total value of terms
+	 * 
+	 * @since 1.0.1
+	 * @return array
+	 */
+	public static function get_terms_total($taxonomy, $allow_terms = false) {
+		$term_totals = array();
+
+		foreach (WC()->cart->get_cart() as $cart_key => $item) {
+			$product = $item['data'];
+			$cart_item_terms = wc_get_product_term_ids($item['product_id'], $taxonomy);
+
+			foreach ($cart_item_terms as $term_id) {
+				if (is_array($allow_terms) && !in_array($term_id, $allow_terms) || isset($term_totals[$cart_key])) {
+					continue;
+				}
+
+				$term_totals[$cart_key] = array(
+					'weight' => 0,
+					'quantity' => $item['quantity'],
+					'line_subtotal' => $item['line_subtotal'],
+					'volume' => self::get_volume_of_product($product, $item['quantity']),
+				);
+
+				$product_weight = $product->get_weight();
+				if (is_numeric($product_weight)) {
+					$term_totals[$cart_key]['weight'] = $product_weight * $item['quantity'];
+				}
+			}
+		}
+
+		return $term_totals;
 	}
 }

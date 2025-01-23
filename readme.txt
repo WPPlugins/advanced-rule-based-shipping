@@ -1,9 +1,9 @@
-=== Advanced Rule Based Shipping for WooCommerce, Condition Based Shipping Methods, Table Rate Shipping Methods ===
+=== Table Rate Shipping Methods, Advanced Rule Based Shipping for WooCommerce, Condition Based Shipping Methods ===
 Contributors: repon.wp
 Tags: advanced shipping, flexible shipping, shipping rates, woocommerce shipping, table rate shipping
 Requires at least: 4.4.1
-Tested up to: 6.7.1
-Stable tag: 1.0.4
+Tested up to: 6.7
+Stable tag: 1.0.6
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -119,6 +119,12 @@ Absolutely! You can create complex rules by combining various conditions such as
 3. Shipping Rates on Frontend
 
 == Changelog ==
+
+= 1.0.6 =
+* Added volume condition type
+
+= 1.0.5 =
+* Fixed minor issue
 
 = 1.0.4 =
 * Added condition of product taxonomy
