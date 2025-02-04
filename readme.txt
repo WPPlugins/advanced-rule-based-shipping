@@ -1,9 +1,9 @@
-=== Table Rate Shipping Methods, Advanced Rule Based Shipping for WooCommerce, Condition Based Shipping Methods ===
+=== Codiepress Advanced Rule Based Shipping for WooCommerce, Table Rate Shipping Methods, Weight Based Shipping ===
 Contributors: repon.wp
 Tags: advanced shipping, flexible shipping, shipping rates, woocommerce shipping, table rate shipping
 Requires at least: 4.4.1
 Tested up to: 6.7
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -119,6 +119,10 @@ Absolutely! You can create complex rules by combining various conditions such as
 3. Shipping Rates on Frontend
 
 == Changelog ==
+
+= 1.0.7 =
+* Added include tax option for subtotal
+* Added new feature to calculate shipping cost based on cart subtotal
 
 = 1.0.6 =
 * Added volume condition type

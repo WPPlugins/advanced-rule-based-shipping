@@ -219,7 +219,7 @@ class Shipping_Method extends \WC_Shipping_Method {
 
 			$shipping_cost = floatval($rule['shipping_cost']);
 
-			if (in_array($rule['shipping_cost_type'], array('based_on_weight', 'based_on_quantity'))) {
+			if (in_array($rule['shipping_cost_type'], array('based_on_weight', 'based_on_quantity', 'based_on_subtotal'))) {
 				$shipping_cost_type_value = 0.00;
 				if ('based_on_weight' === $rule['shipping_cost_type']) {
 					$shipping_cost_type_value = WC()->cart->cart_contents_weight;
@@ -229,6 +229,22 @@ class Shipping_Method extends \WC_Shipping_Method {
 					$shipping_cost_type_value = WC()->cart->get_cart_contents_count();
 				}
 
+				if ('based_on_subtotal' === $rule['shipping_cost_type']) {
+					$discount = 0;
+					if (isset($rule['shipping_cost_exclude_discount']) && true == $rule['shipping_cost_exclude_discount']) {
+						$discount = (float) WC()->cart->get_discount_total();
+					}
+
+					$shipping_cost_type_value = WC()->cart->get_subtotal() - $discount;
+					if (isset($rule['shipping_cost_including_tax']) && true == $rule['shipping_cost_including_tax']) {
+						$shipping_cost_type_value += (float) WC()->cart->get_subtotal_tax();
+
+						if (isset($rule['shipping_cost_exclude_discount']) && true == $rule['shipping_cost_exclude_discount']) {
+							$shipping_cost_type_value -= (float) WC()->cart->get_discount_tax();
+						}
+					}
+				}
+				
 				if (0 != $shipping_cost) {
 					if ('multiply' === $rule['shipping_cost_operator']) {
 						$shipping_cost = $shipping_cost_type_value * $shipping_cost;

@@ -67,6 +67,8 @@ class Utils {
 			'shipping_cost_extra_charge' => '',
 			'shipping_cost_type' => 'fixed_amount',
 			'shipping_cost_operator' => 'multiply',
+			'shipping_cost_including_tax' => false,
+			'shipping_cost_exclude_discount' => false,
 			'min_shipping_cost' => '',
 			'max_shipping_cost' => '',
 			'condition_relationship' => 'match_all',
@@ -341,6 +343,7 @@ class Utils {
 			'fixed_amount' => __('Fixed amount', 'advanced-rule-based-shipping'),
 			'based_on_weight' => __('Based on weight', 'advanced-rule-based-shipping'),
 			'based_on_quantity' => __('Based on quantity', 'advanced-rule-based-shipping'),
+			'based_on_subtotal' => __('Based on subtotal', 'advanced-rule-based-shipping'),
 		));
 	}
 
@@ -453,6 +456,7 @@ class Utils {
 					'weight' => 0,
 					'quantity' => $item['quantity'],
 					'line_subtotal' => $item['line_subtotal'],
+					'line_subtotal_tax' => $item['line_subtotal_tax'],
 					'volume' => self::get_volume_of_product($product, $item['quantity']),
 				);
 

@@ -91,14 +91,14 @@ if (!defined('ABSPATH')) {
                     <?php esc_html_e('Shipping Cost', 'advanced-rule-based-shipping'); ?>
                 </label>
             </th>
-            <td>
+            <td class="shipping-cost-type-cell">
                 <select v-model="shipping_cost_type">
                     <?php foreach (Utils::get_shipping_cost_types() as $type => $type_label) : ?>
                         <option value="<?php echo esc_attr($type) ?>"><?php echo esc_html($type_label); ?></option>
                     <?php endforeach; ?>
                 </select>
 
-                <select v-model="shipping_cost_operator" v-if="['based_on_weight', 'based_on_quantity'].includes(shipping_cost_type)">
+                <select v-model="shipping_cost_operator" v-if="['based_on_weight', 'based_on_quantity', 'based_on_subtotal'].includes(shipping_cost_type)">
                     <?php foreach (Utils::get_shipping_cost_operators() as $operator_key => $operator_label) : ?>
                         <option value="<?php echo esc_attr($operator_key) ?>"><?php echo esc_html($operator_label); ?></option>
                     <?php endforeach; ?>
@@ -106,14 +106,26 @@ if (!defined('ABSPATH')) {
 
                 <input v-if="shipping_cost_type != 'free_shipping'" v-model="shipping_cost" :id="`shipping-cost-${ruleNo}`" placeholder="0.00" type="number" step="0.001">
 
-                <template v-if="['based_on_weight', 'based_on_quantity'].includes(shipping_cost_type)">
-                    <span style="margin-inline: 5px;font-size: 20px;position:relative;top:2px">+</span>
+                <template v-if="['based_on_weight', 'based_on_quantity', 'based_on_subtotal'].includes(shipping_cost_type)">
+                    <span style="font-size: 20px;position:relative;top:-2px">+</span>
                     <input v-model="shipping_cost_extra_charge" title="<?php esc_html_e('Extra charge', 'advanced-rule-based-shipping'); ?>" placeholder="<?php esc_html_e('Extra charge', 'advanced-rule-based-shipping'); ?>" type="number" step="0.001" style="width: 120px">
+                </template>
+
+                <template v-if="'based_on_subtotal' == shipping_cost_type">
+                    <label style="margin-left: 5px;">
+                        <input type="checkbox" v-model="shipping_cost_including_tax">
+                        <?php esc_html_e('Including Tax', 'advanced-rule-based-shipping'); ?>
+                    </label>
+
+                    <label style="margin-left: 6px;">
+                        <input type="checkbox" v-model="shipping_cost_exclude_discount">
+                        <?php esc_html_e('Exclude Discount', 'advanced-rule-based-shipping'); ?>
+                    </label>
                 </template>
             </td>
         </tr>
 
-        <tr v-if="['based_on_weight', 'based_on_quantity'].includes(shipping_cost_type)">
+        <tr v-if="['based_on_weight', 'based_on_quantity', 'based_on_subtotal'].includes(shipping_cost_type)">
             <th class="vcenter">
                 <?php esc_html_e('Min & Max Shipping Cost', 'advanced-rule-based-shipping'); ?>
             </th>
