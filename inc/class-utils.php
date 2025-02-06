@@ -435,7 +435,7 @@ class Utils {
 	}
 
 	/**
-	 * Get total value of terms
+	 * Get total value of terms from cart
 	 * 
 	 * @since 1.0.1
 	 * @return array
@@ -443,30 +443,48 @@ class Utils {
 	public static function get_terms_total($taxonomy, $allow_terms = false) {
 		$term_totals = array();
 
-		foreach (WC()->cart->get_cart() as $cart_key => $item) {
-			$product = $item['data'];
-			$cart_item_terms = wc_get_product_term_ids($item['product_id'], $taxonomy);
+		$exclude_virtual_products = get_query_var('advanced_rule_based_shipping_exclude_virtual_products', false);
 
+		foreach (WC()->cart->get_cart() as $cart_key => $item) {
+			if ($exclude_virtual_products && $item['data']->is_virtual()) {
+				continue;
+			}
+
+			$cart_item_terms = wc_get_product_term_ids($item['product_id'], $taxonomy);
 			foreach ($cart_item_terms as $term_id) {
 				if (is_array($allow_terms) && !in_array($term_id, $allow_terms) || isset($term_totals[$cart_key])) {
 					continue;
 				}
 
-				$term_totals[$cart_key] = array(
-					'weight' => 0,
-					'quantity' => $item['quantity'],
-					'line_subtotal' => $item['line_subtotal'],
-					'line_subtotal_tax' => $item['line_subtotal_tax'],
-					'volume' => self::get_volume_of_product($product, $item['quantity']),
-				);
-
-				$product_weight = $product->get_weight();
-				if (is_numeric($product_weight)) {
-					$term_totals[$cart_key]['weight'] = $product_weight * $item['quantity'];
-				}
+				$term_totals[$cart_key] = self::get_cart_item_data($item);
 			}
 		}
 
 		return $term_totals;
+	}
+
+	/**
+	 * Get cart item data
+	 * 
+	 * @since 1.0.8
+	 * @return array
+	 */
+	public static function get_cart_item_data($cart_item) {
+		$product = $cart_item['data'];
+
+		$cart_item_data = array(
+			'weight' => 0,
+			'quantity' => $cart_item['quantity'],
+			'line_subtotal' => $cart_item['line_subtotal'],
+			'line_subtotal_tax' => $cart_item['line_subtotal_tax'],
+			'volume' => self::get_volume_of_product($product, $cart_item['quantity']),
+		);
+
+		$product_weight = $product->get_weight();
+		if (is_numeric($product_weight)) {
+			$cart_item_data['weight'] = $product_weight * $cart_item['quantity'];
+		}
+
+		return $cart_item_data;
 	}
 }

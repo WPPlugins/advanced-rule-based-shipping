@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Advanced Rule Based Shipping
  * Description: Advanced Rule Based Shipping lets you set custom shipping costs based on cart total, weight, dates, addresses, and user roles.
- * Version: 1.0.7
+ * Version: 1.0.8
  * Author: Repon Hossain
  * Author URI: https://workwithrepon.com
  * Text Domain: advanced-rule-based-shipping
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 }
 
 define('ADVANCED_RULE_BASED_SHIPPING_FILE', __FILE__);
-define('ADVANCED_RULE_BASED_SHIPPING_VERSION', '1.0.7');
+define('ADVANCED_RULE_BASED_SHIPPING_VERSION', '1.0.8');
 define('ADVANCED_RULE_BASED_SHIPPING_BASENAME', plugin_basename(__FILE__));
 define('ADVANCED_RULE_BASED_SHIPPING_URI', trailingslashit(plugins_url('/', __FILE__)));
 define('ADVANCED_RULE_BASED_SHIPPING_PATH', trailingslashit(plugin_dir_path(__FILE__)));

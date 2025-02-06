@@ -38,6 +38,7 @@ final class Cart {
 			'coupons' => [],
 			'subtoal_with_tax' => false,
 			'cart_value_type' => 'in_cart',
+			'exclude_virtual_products' => false,
 		));
 	}
 
@@ -95,6 +96,23 @@ final class Cart {
 			if (isset($condition['subtoal_with_tax']) && true == $condition['subtoal_with_tax']) {
 				$compare_value += (float) WC()->cart->get_subtotal_tax();
 			}
+
+			if (isset($condition['exclude_virtual_products']) && true == $condition['exclude_virtual_products']) {
+				$cart_items_data = array();
+
+				foreach (WC()->cart->get_cart() as $cart_key => $item) {
+					if ($item['data']->is_virtual()) {
+						continue;
+					}
+
+					$cart_items_data[$cart_key] = Utils::get_cart_item_data($item);
+				}
+
+				$compare_value = array_sum(wp_list_pluck($cart_items_data, 'line_subtotal'));
+				if (isset($condition['subtoal_with_tax']) && true == $condition['subtoal_with_tax']) {
+					$compare_value += array_sum(wp_list_pluck($cart_items_data, 'line_subtotal_tax'));
+				}
+			}
 		}
 
 		if ('cart:total_quantity' === $condition['type']) {
@@ -109,7 +127,11 @@ final class Cart {
 			$compare_value = $this->get_total_cart_volume();
 		}
 
+		$exclude_virtual_products = isset($condition['exclude_virtual_products']) && true == $condition['exclude_virtual_products'];
+
+		set_query_var('advanced_rule_based_shipping_exclude_virtual_products', $exclude_virtual_products);
 		$compare_value = apply_filters('advanced_rule_based_shipping/cart_compare_value', $compare_value, $condition);
+		set_query_var('advanced_rule_based_shipping_exclude_virtual_products', false);
 
 		if ('equal_to' === $operator && $compare_value == $value_one) {
 			return true;
@@ -189,10 +211,17 @@ final class Cart {
 
 			<?php do_action('advanced_rule_based_shipping/cart_common_fields') ?>
 
-			<label style="align-self: center;" v-if="type == 'cart:subtotal'">
-				<input type="checkbox" v-model="subtoal_with_tax">
-				<?php esc_html_e('Including Tax', 'advanced-rule-based-shipping'); ?>
-			</label>
+			<template v-if="type == 'cart:subtotal'">
+				<label style="align-self: center;">
+					<input type="checkbox" v-model="subtoal_with_tax">
+					<?php esc_html_e('Including Tax', 'advanced-rule-based-shipping'); ?>
+				</label>
+
+				<label style="align-self: center; margin-inline-start: 10px">
+					<input type="checkbox" v-model="exclude_virtual_products">
+					<?php esc_html_e('Exclude Virtual Products', 'advanced-rule-based-shipping'); ?>
+				</label>
+			</template>
 		</template>
 	<?php
 	}
