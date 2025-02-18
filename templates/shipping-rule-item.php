@@ -110,7 +110,12 @@ if (!defined('ABSPATH')) {
                     <span style="font-size: 20px;position:relative;top:-2px">+</span>
                     <input v-model="shipping_cost_extra_charge" title="<?php esc_html_e('Extra charge', 'advanced-rule-based-shipping'); ?>" placeholder="<?php esc_html_e('Extra charge', 'advanced-rule-based-shipping'); ?>" type="number" step="0.001" style="width: 120px">
                 </template>
+            </td>
+        </tr>
 
+        <tr v-if="['based_on_weight', 'based_on_quantity', 'based_on_subtotal'].includes(shipping_cost_type)">
+            <th class="vcenter"></th>
+            <td class="shipping-cost-type-cell">
                 <template v-if="'based_on_subtotal' == shipping_cost_type">
                     <label style="margin-left: 5px;">
                         <input type="checkbox" v-model="shipping_cost_including_tax">
@@ -122,6 +127,11 @@ if (!defined('ABSPATH')) {
                         <?php esc_html_e('Exclude Discount', 'advanced-rule-based-shipping'); ?>
                     </label>
                 </template>
+
+                <label style="margin-left: 6px;" v-if="['based_on_weight', 'based_on_quantity', 'based_on_subtotal'].includes(shipping_cost_type)">
+                    <input type="checkbox" v-model="shipping_cost_exclude_virtual_products">
+                    <?php esc_html_e('Exclude Virtual Products', 'advanced-rule-based-shipping'); ?>
+                </label>
             </td>
         </tr>
 

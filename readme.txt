@@ -3,7 +3,7 @@ Contributors: repon.wp
 Tags: advanced shipping, flexible shipping, shipping rates, woocommerce shipping, table rate shipping
 Requires at least: 4.4.1
 Tested up to: 6.7
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -119,6 +119,9 @@ Absolutely! You can create complex rules by combining various conditions such as
 3. Shipping Rates on Frontend
 
 == Changelog ==
+
+= 1.0.9 =
+* Added an option to exclude virtual products from shipping cost calculations.
 
 = 1.0.8 =
 * Added a new option to exclude virtual products.

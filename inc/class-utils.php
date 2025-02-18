@@ -69,6 +69,7 @@ class Utils {
 			'shipping_cost_operator' => 'multiply',
 			'shipping_cost_including_tax' => false,
 			'shipping_cost_exclude_discount' => false,
+			'shipping_cost_exclude_virtual_products' => false,
 			'min_shipping_cost' => '',
 			'max_shipping_cost' => '',
 			'condition_relationship' => 'match_all',
