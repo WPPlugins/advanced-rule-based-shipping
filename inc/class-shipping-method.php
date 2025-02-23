@@ -12,13 +12,6 @@ if (!defined('ABSPATH')) {
 class Shipping_Method extends \WC_Shipping_Method {
 
 	/**
-	 * Hold matched rule item
-	 * 
-	 * @var array
-	 */
-	private $matched_rule = array();
-
-	/**
 	 * Constructor
 	 * 
 	 * @since 1.0.0
@@ -42,8 +35,6 @@ class Shipping_Method extends \WC_Shipping_Method {
 		$this->instance_form_fields = $this->get_settings();
 		$this->title = $this->get_option('name', 'Advanced Rule Based Shipping');
 		$this->tax_status = $this->get_option('tax_status');
-
-		$this->matched_rule = $this->get_matched_rule();
 	}
 
 	/**
@@ -308,15 +299,16 @@ class Shipping_Method extends \WC_Shipping_Method {
 	 * @since 1.0.0
 	 */
 	public function calculate_shipping($package = array()) {
-		if (false === $this->matched_rule) {
+		$matched_rule = $this->get_matched_rule();
+		if (false === $matched_rule) {
 			return;
 		}
 
 		$rate = array(
 			'package' => $package,
 			'id' => $this->get_rate_id(),
-			'label' => $this->matched_rule['title'],
-			'cost' => floatval($this->matched_rule['shipping_cost']),
+			'label' => $matched_rule['title'],
+			'cost' => floatval($matched_rule['shipping_cost']),
 		);
 
 		$this->add_rate($rate);
@@ -329,10 +321,11 @@ class Shipping_Method extends \WC_Shipping_Method {
 	 * @return html
 	 */
 	public function get_description() {
-		$description = $this->get_option('description');
+		$matched_rule = $this->get_matched_rule();
 
-		if (false !== $this->matched_rule) {
-			$description = $this->matched_rule['description'];
+		$description = $this->get_option('description');
+		if (false !== $matched_rule) {
+			$description = $matched_rule['description'];
 		}
 
 		return do_shortcode($description);
