@@ -110,7 +110,7 @@ class Shipping_Method extends \WC_Shipping_Method {
 			return false;
 		}
 
-		$shipping_rule = new Shipping_Rule($this->get_option('shipping_rule'));
+		$shipping_rule = Shipping_Rule::get($this->get_option('shipping_rule'));
 		if (!$shipping_rule->exists()) {
 			return false;
 		}
@@ -171,7 +171,7 @@ class Shipping_Method extends \WC_Shipping_Method {
 			return false;
 		}
 
-		$shipping_rule = new Shipping_Rule($this->get_option('shipping_rule'));
+		$shipping_rule = Shipping_Rule::get($this->get_option('shipping_rule'));
 		if (!$shipping_rule->exists()) {
 			return false;
 		}
@@ -220,9 +220,11 @@ class Shipping_Method extends \WC_Shipping_Method {
 					$cart_items_data[$cart_key] = Utils::get_cart_item_data($item);
 				}
 
+				$cart_items_data = apply_filters('advanced_rule_based_shipping/rule_cart_items_data', $cart_items_data, $rule);
+
 				$shipping_cost_type_value = 0.00;
 				if ('based_on_weight' === $rule['shipping_cost_type']) {
-					$shipping_cost_type_value = WC()->cart->cart_contents_weight;
+					$shipping_cost_type_value = array_sum(wp_list_pluck($cart_items_data, 'weight'));
 				}
 
 				if ('based_on_quantity' === $rule['shipping_cost_type']) {
@@ -230,19 +232,17 @@ class Shipping_Method extends \WC_Shipping_Method {
 				}
 
 				if ('based_on_subtotal' === $rule['shipping_cost_type']) {
-					$subtotal = array_sum(wp_list_pluck($cart_items_data, 'line_subtotal'));
+					$shipping_cost_type_value = array_sum(wp_list_pluck($cart_items_data, 'line_subtotal'));
 
-					$discount = 0;
-					if (isset($rule['shipping_cost_exclude_discount']) && true == $rule['shipping_cost_exclude_discount']) {
-						$discount = (float) WC()->cart->get_discount_total();
+					$is_within_cart = empty($rule['calculate_in']) || 'in_cart' === $rule['calculate_in'];
+					if ($is_within_cart && isset($rule['shipping_cost_exclude_discount']) && true == $rule['shipping_cost_exclude_discount']) {
+						$shipping_cost_type_value -= (float) WC()->cart->get_discount_total();
 					}
-
-					$shipping_cost_type_value = $subtotal - $discount;
 
 					if (isset($rule['shipping_cost_including_tax']) && true == $rule['shipping_cost_including_tax']) {
 						$shipping_cost_type_value += (float) array_sum(wp_list_pluck($cart_items_data, 'line_subtotal_tax'));
 
-						if (isset($rule['shipping_cost_exclude_discount']) && true == $rule['shipping_cost_exclude_discount']) {
+						if ($is_within_cart && isset($rule['shipping_cost_exclude_discount']) && true == $rule['shipping_cost_exclude_discount']) {
 							$shipping_cost_type_value -= (float) WC()->cart->get_discount_tax();
 						}
 					}
@@ -282,15 +282,48 @@ class Shipping_Method extends \WC_Shipping_Method {
 			$rule['shipping_cost'] = $shipping_cost;
 		});
 
-		usort($matched_rules, function ($a, $b) {
-			return $a['shipping_cost'] > $b['shipping_cost'] ? -1 : 1;
-		});
+		$shipping_rule_priority = $shipping_rule->get_setting('shipping_rule_priority');
+		if (empty($shipping_rule_priority)) {
+			usort($matched_rules, function ($a, $b) {
+				return $a['shipping_cost'] > $b['shipping_cost'] ? -1 : 1;
+			});
 
-		usort($matched_rules, function ($a, $b) {
-			return $a['matched_conditions'] > $b['matched_conditions'] ? 1 : -1;
-		});
+			usort($matched_rules, function ($a, $b) {
+				return $a['matched_conditions'] > $b['matched_conditions'] ? 1 : -1;
+			});
+		}
 
-		return end($matched_rules);
+		if ('match_first_rule' == $shipping_rule_priority) {
+			return current($matched_rules);
+		}
+
+		if ('match_last_rule' == $shipping_rule_priority) {
+			return end($matched_rules);
+		}
+
+		if ('lowest_price' === $shipping_rule_priority) {
+			usort($matched_rules, function ($a, $b) {
+				return $a['shipping_cost'] > $b['shipping_cost'] ? -1 : 1;
+			});
+		}
+
+		if ('highest_price' === $shipping_rule_priority) {
+			usort($matched_rules, function ($a, $b) {
+				return $a['shipping_cost'] > $b['shipping_cost'] ? 1 : -1;
+			});
+		}
+
+		$matched_rule = end($matched_rules);
+		if ('sum_all' === $shipping_rule_priority && count($matched_rules) > 1) {
+			$matched_rule['shipping_cost'] = array_sum(wp_list_pluck($matched_rules, 'shipping_cost'));
+
+			$shipping_method_title = $shipping_rule->get_setting('shipping_method_title');
+			if (!empty($shipping_method_title)) {
+				$matched_rule['title'] = $shipping_method_title;
+			}
+		}
+
+		return $matched_rule;
 	}
 
 	/**

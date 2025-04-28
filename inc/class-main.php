@@ -67,6 +67,7 @@ final class Main {
 	public function include_files() {
 		require_once ADVANCED_RULE_BASED_SHIPPING_PATH . 'inc/class-utils.php';
 		require_once ADVANCED_RULE_BASED_SHIPPING_PATH . 'inc/class-shipping-rule.php';
+		require_once ADVANCED_RULE_BASED_SHIPPING_PATH . 'inc/class-rule-item-view.php';
 		require_once ADVANCED_RULE_BASED_SHIPPING_PATH . 'inc/class-admin.php';
 
 		require_once ADVANCED_RULE_BASED_SHIPPING_PATH . 'inc/class-condition-cart.php';

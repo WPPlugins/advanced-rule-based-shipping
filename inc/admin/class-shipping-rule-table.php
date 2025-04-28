@@ -46,11 +46,12 @@ class Shipping_Rules_Table extends \WP_List_Table {
 			'paged' => $this->get_pagenum(),
 			'posts_per_page' => $this->per_page,
 			'post_type' => Shipping_Rule::POST_TYPE,
-			'post_status' => 'any'
+			'post_status' => 'any',
+			'orderby' => 'ID'
 		));
 
 		$shipping_rules = array_map(function ($post) {
-			return new Shipping_Rule($post->ID);
+			return new Shipping_Rule($post);
 		}, $query->posts);
 
 		$this->items = $shipping_rules;
@@ -216,5 +217,22 @@ class Shipping_Rules_Table extends \WP_List_Table {
 			esc_html(gmdate(get_option('date_format'), $created_timestamp)),
 			esc_html(gmdate(get_option('time_format'), $created_timestamp))
 		);
+	}
+
+	/**
+	 * Add extra option for table
+	 * 
+	 * @since 1.1.1
+	 * @return void
+	 */
+	public function extra_tablenav($which) {
+		echo '<div class="extra-options">';
+		$export_url = add_query_arg(array(
+			'export' => 'yes',
+			'nonce' => wp_create_nonce('_nonce_advanced_rule_based_shipping_rule_export')
+		));
+
+		echo '<a class="button" href="' . esc_url($export_url) . '">' . esc_html__('Export All Rules', 'advanced-rule-based-shipping') . '</a>';
+		echo '</div>';
 	}
 }

@@ -62,7 +62,7 @@ final class Shipping_Rule_List {
 			return;
 		}
 
-		$shipping_rule = new Shipping_Rule($shipping_rule_id);
+		$shipping_rule = Shipping_Rule::get($shipping_rule_id);
 		$shipping_rule->id = 0;
 		$shipping_rule->title = $shipping_rule->title . ' - ' . esc_html__('copy', 'advanced-rule-based-shipping');
 		$shipping_rule->post->post_date = gmdate('Y-m-d H:i:s');
@@ -106,7 +106,7 @@ final class Shipping_Rule_List {
 
 		$shipping_rules = array_map('absint', $_POST['shipping-rules']);
 		foreach ($shipping_rules as $shipping_rule_id) {
-			$shipping_rule = new Shipping_Rule($shipping_rule_id);
+			$shipping_rule = Shipping_Rule::get($shipping_rule_id);
 			$zone_rates = $shipping_rule->get_attached_shipping_rates();
 			if (count($zone_rates) > 0) {
 				continue;
@@ -143,8 +143,27 @@ final class Shipping_Rule_List {
 		echo '<div class="wrap wrap-advanced-rule-based-shipping">';
 		echo '<h1 class="wp-heading-inline">' . esc_html__('Shipping Rules', 'advanced-rule-based-shipping') . '</h1>';
 		echo '<a href="' . menu_page_url('advanced-rule-based-shipping', false) . '&id=new" class="page-title-action">' . esc_html__('Add New Shipping Rule', 'advanced-rule-based-shipping') . '</a>';
-		echo '<hr class="wp-header-end">';
+		echo '<a id="button-advanced-rule-based-shipping-rule-import" href="#" class="page-title-action">' . esc_html__('Import Rules', 'advanced-rule-based-shipping') . '</a>';
+		echo '<hr class="wp-header-end">'; ?>
 
+		<form id="advanced-rule-based-shipping-rule-import">
+			<div class="field-container">
+				<label class="input-file">
+					<input type="file" ref="file" name="rules_file">
+					<span v-if="!file_name.length"><?php esc_html_e('Choose file', 'advanced-rule-based-shipping') ?></span>
+					<span v-else>{{file_name}}</span>
+				</label>
+
+				<span v-if="importing" class="loading-indicator"></span>
+				<button v-else class="button button-primary" @click.prevent="import_rules()" :disabled="!valid_file"><?php esc_html_e('Import now', 'advanced-rule-based-shipping') ?></button>
+			</div>
+
+			<?php wp_nonce_field('_nonce_advanced_rule_based_shipping_rules_import') ?>
+
+			<div class="message-box" :data-type="message_type" v-if="message.length">{{message}}</div>
+		</form>
+
+<?php
 		do_action('advanced_rule_based_shipping/before_shipping_rule_list');
 
 		echo '<form method="post">';

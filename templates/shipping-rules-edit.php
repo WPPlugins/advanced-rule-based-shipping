@@ -9,7 +9,8 @@ if (!defined('ABSPATH')) {
 $shipping_rule_data = array(
 	'id' => $shipping_rule->id,
 	'title' => $shipping_rule->title,
-	'rules' => $shipping_rule->get_rules()
+	'rules' => $shipping_rule->get_rules(),
+	'settings' => $shipping_rule->get_settings()
 );
 
 $title = __('Shipping Rule', 'advanced-rule-based-shipping');
@@ -33,7 +34,36 @@ if ($shipping_rule->exists()) {
 
 		<input type="hidden" ref="nonce" value="<?php echo esc_attr(wp_create_nonce('_nonce_shipping_rule_form')) ?>">
 
-		<div class="shipping-rule-error" v-if="error.length">{{error}}</div>
+		<table class="table-advanced-rule-based-shipping table-advanced-rule-based-shipping-settings">
+			<thead>
+				<tr>
+					<th colspan="2"><?php esc_html_e('Shipping Rule Settings', 'advanced-rule-based-shipping'); ?></th>
+				</tr>
+			</thead>
+
+			<tbody>
+				<tr>
+					<th class="vcenter"><?php esc_html_e('Rule Priority', 'advanced-rule-based-shipping'); ?></th>
+					<td>
+						<select v-model="settings.shipping_rule_priority">
+							<option value="match_first_rule"><?php esc_html_e('Match First Rule', 'advanced-rule-based-shipping'); ?></option>
+							<option value="match_last_rule"><?php esc_html_e('Match Last Rule', 'advanced-rule-based-shipping'); ?></option>
+							<option value="lowest_price"><?php esc_html_e('Lowest Shipping Price', 'advanced-rule-based-shipping'); ?></option>
+							<option value="highest_price"><?php esc_html_e('Highest Shipping Price', 'advanced-rule-based-shipping'); ?></option>
+							<option value=""><?php esc_html_e('Match Highest Conditions', 'advanced-rule-based-shipping'); ?></option>
+							<option value="sum_all"><?php esc_html_e('Calculate All Matching Costs', 'advanced-rule-based-shipping'); ?></option>
+						</select>
+					</td>
+				</tr>
+
+				<tr v-if="settings.shipping_rule_priority == 'sum_all'">
+					<th class="vcenter"><?php esc_html_e('Shipping Method Title', 'advanced-rule-based-shipping'); ?></th>
+					<td>
+						<input v-model="settings.shipping_method_title" class="full-width" type="text">
+					</td>
+				</tr>
+			</tbody>
+		</table>
 
 		<div class="shipping-rule-empty-container" v-if="rules.length == 0">
 			<a class="btn-large-border" href="#" @click.prevent="add_new_rule()"><?php esc_html_e('Add your first rule', 'advanced-rule-based-shipping'); ?></a>
@@ -53,6 +83,8 @@ if ($shipping_rule->exists()) {
 			</button>
 		</div>
 
+		<div :class="{'toast-box': true, shown: show_toast_message}" :data-type="toast_message_type" v-html="toast_message"></div>
+		
 		<?php if (!Utils::has_pro_installed()) : ?>
 			<div id="advanced-rule-based-shipping-pro-modal" v-if="show_pro_modal">
 				<div class="modal-body">
@@ -107,7 +139,7 @@ if ($shipping_rule->exists()) {
 					<?php
 					printf(
 						esc_html__('You need to activate the license key on the %sshipping rules%s page. After activating the license, please reload this page.', 'advanced-rule-based-shipping'),
-						'<a target="_blank" href="' . menu_page_url('advanced-rule-based-shipping', false) . '">',
+						'<a target="_blank" href="' . menu_page_url('advanced-rule-based-shipping-license', false) . '">',
 						'</a>',
 					);
 

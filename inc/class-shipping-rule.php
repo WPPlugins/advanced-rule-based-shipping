@@ -2,6 +2,8 @@
 
 namespace Advanced_Rule_Based_Shipping;
 
+use WP_Post;
+
 if (!defined('ABSPATH')) {
 	exit;
 }
@@ -10,6 +12,21 @@ if (!defined('ABSPATH')) {
  * Class for Shipping Rule
  */
 final class Shipping_Rule {
+
+	/**
+	 * Get quote from ID
+	 * 
+	 * @since 1.1.1
+	 * @return Shipping_Rule
+	 */
+	public static function get($id) {
+		$shipping_rule = get_post(absint($id));
+		if (!isset($shipping_rule->post_type) || self::POST_TYPE !== $shipping_rule->post_type) {
+			return new self();
+		}
+
+		return new self($shipping_rule);
+	}
 
 	/**
 	 * Post type of shipping rule
@@ -52,17 +69,44 @@ final class Shipping_Rule {
 	public $post = null;
 
 	/**
+	 * Hold the shipping rule settings
+	 * 
+	 * @since 1.1.1
+	 * @var array
+	 */
+	public $settings = array();
+
+	/**
+	 * Hold the meta data
+	 * 
+	 * @since 1.1.1
+	 * @var array
+	 */
+	public $meta_data = array();
+
+	/**
 	 * Constructor.
 	 */
-	public function __construct($id = 0) {
-		if (absint($id) == 0) {
+	public function __construct($shipping_rule = null) {
+		$shipping_rule = (object) wp_parse_args($shipping_rule, array(
+			'ID' => 0,
+		));
+
+		$shipping_rule = new \WP_Post($shipping_rule);
+		if (self::POST_TYPE !== $shipping_rule->post_type) {
 			return;
 		}
 
-		$shipping_rule = get_post($id);
-		if (isset($shipping_rule->post_type) && self::POST_TYPE == $shipping_rule->post_type) {
-			$this->id = absint($id);
-			$this->sanitize_data($shipping_rule);
+		$this->id = absint($shipping_rule->ID);
+		$this->sanitize_data($shipping_rule);
+
+		$settings = get_post_meta($this->id, 'rule_settings', true);
+		if (is_scalar($settings)) {
+			$settings = json_decode($settings, true);
+		}
+
+		if (is_array($settings)) {
+			$this->settings = $settings;
 		}
 	}
 
@@ -77,7 +121,14 @@ final class Shipping_Rule {
 
 		$this->title = $shipping_rule->post_title;
 
-		$rules = json_decode($shipping_rule->post_content, true);
+		if (is_array($shipping_rule->post_content)) {
+			$rules = $shipping_rule->post_content;
+		}
+
+		if (is_scalar($shipping_rule->post_content)) {
+			$rules = json_decode($shipping_rule->post_content, true);
+		}
+
 		if (!is_array($rules)) {
 			$rules = [];
 		}
@@ -142,12 +193,16 @@ final class Shipping_Rule {
 	 * @return int|WP_Error
 	 */
 	public function save() {
+		$meta_data = $this->meta_data;
+		$meta_data['rule_settings'] = wp_json_encode($this->settings);
+
 		$shipping_rule_data = array(
 			'ID' => $this->id,
 			'post_type' => self::POST_TYPE,
 			'post_title' => $this->title,
 			'post_date' => gmdate('Y-m-d H:i:s'),
-			'post_content' => wp_json_encode($this->rules)
+			'post_content' => wp_json_encode($this->rules),
+			'meta_input' => $meta_data
 		);
 
 		if (!is_null($this->post)) {
@@ -248,5 +303,78 @@ final class Shipping_Rule {
 		}
 
 		return $shipping_methods;
+	}
+
+	/**
+	 * Get settings
+	 * 
+	 * @since 1.1.1
+	 * @return array
+	 */
+	public function get_settings() {
+		return wp_parse_args($this->settings, Utils::get_shipping_rule_settings());
+	}
+
+	/**
+	 * Get value from settings
+	 * 
+	 * @since 1.1.1
+	 * @return mixed
+	 */
+	public function get_setting($key, $default = null) {
+		return array_key_exists($key, $this->get_settings()) ? $this->settings[$key] : $default;
+	}
+
+	/**
+	 * Get export data
+	 * 
+	 * @since 1.1.1
+	 * @return array
+	 */
+	public function get_export_data() {
+
+		$rules = array_map(function ($rule) {
+			if (!isset($rule['conditions']) || !is_array($rule['conditions']) || count($rule['conditions']) == 0) {
+				return $rule;
+			}
+
+			array_walk($rule['conditions'], function (&$condition) {
+				if (isset($condition['cart_product_shipping_class']) && is_array($condition['cart_product_shipping_class'])) {
+					$shipping_class_slugs = array();
+					foreach ($condition['cart_product_shipping_class'] as $shipping_class_id) {
+						$term = get_term($shipping_class_id, 'product_shipping_class');
+						if (!is_wp_error($term)) {
+							$shipping_class_slugs[] = $term->slug;
+						}
+					}
+
+					$condition['cart_product_shipping_class'] = $shipping_class_slugs;
+				}
+
+				if (isset($condition['cart_products_product_shipping_class']) && is_array($condition['cart_products_product_shipping_class'])) {
+					$shipping_class_slugs = array();
+					foreach ($condition['cart_products_product_shipping_class'] as $shipping_class_id) {
+						$term = get_term($shipping_class_id, 'product_shipping_class');
+						if (!is_wp_error($term)) {
+							$shipping_class_slugs[] = $term->slug;
+						}
+					}
+
+					$condition['cart_products_product_shipping_class'] = $shipping_class_slugs;
+				}
+			});
+
+			return $rule;
+		}, $this->rules);
+
+		return array(
+			'post_title' => $this->title,
+			'post_type' => self::POST_TYPE,
+			'post_content' => $rules,
+			'meta_input' => array(
+				'rule_settings' => $this->settings,
+				'original_rule_id' => $this->id
+			)
+		);
 	}
 }

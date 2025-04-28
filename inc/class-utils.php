@@ -38,11 +38,7 @@ class Utils {
 	 * @return boolean
 	 */
 	public static function license_activated() {
-		if (!class_exists('\Advanced_Rule_Based_Shipping_Pro\Upgrade')) {
-			return false;
-		}
-
-		return \Advanced_Rule_Based_Shipping_Pro\Upgrade::license_activated();
+		return function_exists('advanced_rule_based_shipping_pro_fs') && advanced_rule_based_shipping_pro_fs()->can_use_premium_code();
 	}
 
 	/**
@@ -58,12 +54,13 @@ class Utils {
 			'disabled' => false,
 			'title' => '',
 			'description' => '',
+			'calculate_in' => '',
 			'collapse' => false,
 			'private_note' => '',
 			'shipping_cost' => '',
 			'conditions' => array(),
-			'active_on' => 'immediately',
 			'start_after_date' => '',
+			'active_on' => 'immediately',
 			'shipping_cost_extra_charge' => '',
 			'shipping_cost_type' => 'fixed_amount',
 			'shipping_cost_operator' => 'multiply',
@@ -451,13 +448,22 @@ class Utils {
 				continue;
 			}
 
-			$cart_item_terms = wc_get_product_term_ids($item['product_id'], $taxonomy);
-			foreach ($cart_item_terms as $term_id) {
-				if (is_array($allow_terms) && !in_array($term_id, $allow_terms) || isset($term_totals[$cart_key])) {
+			if ('product_shipping_class' === $taxonomy) {
+				$shipping_class_id = $item['data']->get_shipping_class_id();
+				if (empty($shipping_class_id) || (is_array($allow_terms) && !in_array($shipping_class_id, $allow_terms))) {
 					continue;
 				}
 
 				$term_totals[$cart_key] = self::get_cart_item_data($item);
+			} else {
+				$cart_item_terms = wc_get_product_term_ids($item['product_id'], $taxonomy);
+				foreach ($cart_item_terms as $term_id) {
+					if (is_array($allow_terms) && !in_array($term_id, $allow_terms) || isset($term_totals[$cart_key])) {
+						continue;
+					}
+
+					$term_totals[$cart_key] = self::get_cart_item_data($item);
+				}
 			}
 		}
 
@@ -487,5 +493,29 @@ class Utils {
 		}
 
 		return $cart_item_data;
+	}
+
+	/**
+	 * Get default settings of shipping rule
+	 * 
+	 * @since 1.1.1
+	 * @return array
+	 */
+	public static function get_shipping_rule_settings() {
+		return apply_filters('advanced_rule_based_shipping/shipping_rule_settings', array(
+			'shipping_rule_priority' => ''
+		));
+	}
+
+	/**
+	 * Get rule UI models
+	 * 
+	 * @since 1.0.2
+	 * @return array
+	 */
+	public static function rule_helper_models() {
+		return apply_filters('advanced_rule_based_shipping/rule_helper_models', array(
+			'loading' => false,
+		));
 	}
 }
