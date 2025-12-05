@@ -87,18 +87,20 @@ final class Cart_Products {
 			}
 		}
 
+
 		foreach (array_keys(Utils::get_product_taxonomies()) as $tax_key) {
 			if ('product_shipping_class' === $tax_key) {
 				continue;
 			}
 
+			$taxonomy = str_replace('___', '-', $tax_key);
 			if ('cart_products:' . $tax_key === $rule['type']) {
 				$model_name = 'cart_products_' . $tax_key;
 				$rule_terms = isset($rule[$model_name]) && is_array($rule[$model_name]) ? $rule[$model_name] : array();
 
 				$cart_terms = [];
 				foreach (WC()->cart->get_cart() as $item) {
-					$cart_terms = array_merge($cart_terms, wc_get_product_term_ids($item['product_id'], $tax_key));
+					$cart_terms = array_merge($cart_terms, wc_get_product_term_ids($item['product_id'], $taxonomy));
 				}
 
 				$matched_items = array_intersect($cart_terms, $rule_terms);

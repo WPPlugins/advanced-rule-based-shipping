@@ -203,7 +203,6 @@ class Shipping_Method extends \WC_Shipping_Method {
 		}
 
 		array_walk($matched_rules, function (&$rule) {
-			//unset($rule['conditions']);
 			if (empty($rule['shipping_cost_operator'])) {
 				$rule['shipping_cost_operator'] = 'multiply';
 			}

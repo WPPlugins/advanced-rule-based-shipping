@@ -406,12 +406,17 @@ class Utils {
 
 		$taxonomies = array_map(function ($taxonomy) {
 			return (object) array(
-				'slug' => $taxonomy->name,
 				'label' => $taxonomy->label,
+				'slug' => str_replace('-', '___', $taxonomy->name),
 			);
 		}, $taxonomies);
 
-		return $taxonomies;
+		$sanitized_taxonomies = array();
+		foreach ($taxonomies as $tax_key => $taxonomy) {
+			$sanitized_taxonomies[str_replace('-', '___', $tax_key)] = $taxonomy;
+		}
+
+		return $sanitized_taxonomies;
 	}
 
 	/**
@@ -517,5 +522,20 @@ class Utils {
 		return apply_filters('advanced_rule_based_shipping/rule_helper_models', array(
 			'loading' => false,
 		));
+	}
+
+	/**
+	 * Get languages slugs
+	 * 
+	 * @since 1.1.2
+	 * @return array|false
+	 */
+	public static function get_languages() {
+		$data = array_filter(array(
+			'current' => apply_filters('wpml_current_language', null),
+			'default' => apply_filters('wpml_default_language', null),
+		));
+
+		return count($data) > 0 ? $data : false;
 	}
 }

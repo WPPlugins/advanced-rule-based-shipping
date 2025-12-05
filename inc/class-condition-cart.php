@@ -133,6 +133,10 @@ final class Cart {
 		$compare_value = apply_filters('advanced_rule_based_shipping/cart_compare_value', $compare_value, $condition);
 		set_query_var('advanced_rule_based_shipping_exclude_virtual_products', false);
 
+		if ($compare_value == 0) {
+			return false;
+		}
+
 		if ('equal_to' === $operator && $compare_value == $value_one) {
 			return true;
 		}

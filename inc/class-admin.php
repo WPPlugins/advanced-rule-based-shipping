@@ -112,7 +112,7 @@ final class Admin {
 		if (isset($_POST['rules'])) {
 			$rules = json_decode(wp_unslash($_POST['rules']), true);
 			if (is_array($rules)) {
-				$shipping_rule->rules = $rules;
+				$shipping_rule->set_rules($rules);
 			}
 		}
 
@@ -237,6 +237,7 @@ final class Admin {
 		$object_slug = !empty($query_type[1]) ? $query_type[1] : '';
 
 		if ('taxonomy' == $object_type && !empty($object_slug)) {
+			$object_slug = str_replace('___', '-', $object_slug);
 			$search_args = array('hide_empty' => false, 'taxonomy' => $object_slug);
 
 			if (!empty($search_term)) {
@@ -248,7 +249,6 @@ final class Admin {
 			}
 
 			$terms = get_terms($search_args);
-
 			$results = array_map(function ($term) {
 				return array('id' => $term->term_id, 'name' => $term->name);
 			}, $terms);

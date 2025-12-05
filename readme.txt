@@ -2,8 +2,8 @@
 Contributors: repon.wp
 Tags: advanced shipping, flexible shipping, shipping rates, woocommerce shipping, table rate shipping
 Requires at least: 4.4.1
-Tested up to: 6.8
-Stable tag: 1.1.1
+Tested up to: 6.9
+Stable tag: 1.1.2
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -119,6 +119,10 @@ Absolutely! You can create complex rules by combining various conditions such as
 3. Shipping Rates on Frontend
 
 == Changelog ==
+
+= 1.1.2 =
+* Fixed a minor issue
+* Compatible with the WPML Plugin
 
 = 1.1.1 =
 * Added import/export feature

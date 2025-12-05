@@ -111,26 +111,80 @@ final class Shipping_Rule {
 	}
 
 	/**
-	 * Sanitize post data for rule
+	 * Set rules
 	 * 
-	 * @since 1.0.0
+	 * @since 1.1.2
 	 * @return void
 	 */
-	public function sanitize_data($shipping_rule) {
-		$this->post = $shipping_rule;
-
-		$this->title = $shipping_rule->post_title;
-
-		if (is_array($shipping_rule->post_content)) {
-			$rules = $shipping_rule->post_content;
+	public function set_rules($rules) {
+		$languages = Utils::get_languages();
+		if ($languages && $languages['current'] !== $languages['default']) {
+			$lang_meta_key = 'rules_' . $languages['current'];
+			$this->meta_data[$lang_meta_key] = $rules;
+		} else {
+			$this->rules = $rules;
 		}
+	}
 
-		if (is_scalar($shipping_rule->post_content)) {
-			$rules = json_decode($shipping_rule->post_content, true);
-		}
-
+	/**
+	 * Sanitize rules data
+	 * 
+	 * @since 1.1.2
+	 * @return array
+	 */
+	public function get_translated_rules($rules) {
 		if (!is_array($rules)) {
-			$rules = [];
+			return $rules;
+		}
+
+		$languages = Utils::get_languages();
+		foreach ($rules as $rule_key => $rule) {
+			$conditions = isset($rule['conditions']) && is_array($rule['conditions']) ? $rule['conditions'] : [];
+
+			$conditions = array_map(function ($condition) use ($languages) {
+				$condition = wp_parse_args($condition, Utils::get_condition_values());
+
+				$type_values = explode(':', $condition['type']);
+				if (empty($type_values[1])) {
+					return $condition;
+				}
+
+				$data_key = 'cart_products_' . $type_values[1];
+				if (!isset($condition[$data_key]) || !is_array($condition[$data_key])) {
+					return $condition;
+				}
+
+				$taxonomy = str_replace('___', '-', $type_values[1]);				
+
+				$term_ids = $condition[$data_key];
+				if ($languages && $languages['current'] !== $languages['default']) {
+					$translated_term_ids = array();
+					foreach ($term_ids as $term_id) {
+						$translated_term_ids[] = apply_filters('wpml_object_id', $term_id, $taxonomy, false, $languages['current']);
+					}
+					$term_ids = $translated_term_ids;
+				}
+
+				$condition[$data_key] = $term_ids;
+
+				return $condition;
+			}, $conditions);
+
+			$rules[$rule_key]['conditions'] = $conditions;
+		}
+
+		return $rules;
+	}
+
+	/**
+	 * Sanitize rules data
+	 * 
+	 * @since 1.1.2
+	 * @return array
+	 */
+	public function sanitize_rules($rules) {
+		if (!is_array($rules)) {
+			return $rules;
 		}
 
 		foreach ($rules as $rule_key => $rule) {
@@ -169,7 +223,49 @@ final class Shipping_Rule {
 			$rules[$rule_key]['conditions'] = $conditions;
 		}
 
-		$this->rules = $rules;
+		return $rules;
+	}
+
+	/**
+	 * Sanitize post data for rule
+	 * 
+	 * @since 1.0.0
+	 * @return void
+	 */
+	public function sanitize_data($shipping_rule) {
+		$this->post = $shipping_rule;
+		$this->title = $shipping_rule->post_title;
+
+		if (is_array($shipping_rule->post_content)) {
+			$rules = $shipping_rule->post_content;
+		}
+
+		if (is_scalar($shipping_rule->post_content)) {
+			$rules = json_decode($shipping_rule->post_content, true);
+		}
+
+		if (!is_array($rules)) {
+			$rules = [];
+		}
+
+		$this->rules = $this->sanitize_rules($rules);
+
+		$languages = Utils::get_languages();
+		if ($languages && $languages['current'] !== $languages['default']) {
+			$lang_meta_key = 'rules_' . $languages['current'];
+
+			if (is_array($shipping_rule->{$lang_meta_key})) {
+				$lang_rules = $this->sanitize_rules($shipping_rule->{$lang_meta_key}, true);
+			} else {
+				$lang_rules = $this->sanitize_rules(json_decode($shipping_rule->{$lang_meta_key}, true));
+			}
+
+			if (empty($lang_rules)) {
+				$lang_rules = $this->get_translated_rules($this->rules);
+			}
+
+			$this->meta_data[$lang_meta_key] = $lang_rules;
+		}
 	}
 
 	/**
@@ -201,7 +297,7 @@ final class Shipping_Rule {
 			'post_type' => self::POST_TYPE,
 			'post_title' => $this->title,
 			'post_date' => gmdate('Y-m-d H:i:s'),
-			'post_content' => wp_json_encode($this->rules),
+			'post_content' => wp_json_encode($this->rules, JSON_UNESCAPED_UNICODE),
 			'meta_input' => $meta_data
 		);
 
@@ -240,6 +336,14 @@ final class Shipping_Rule {
 	 * @return array
 	 */
 	public function get_rules() {
+		$languages = Utils::get_languages();
+		if (isset($languages['current'])) {
+			$lang_meta_key = 'rules_' . $languages['current'];
+			if (isset($this->meta_data[$lang_meta_key])) {
+				return $this->meta_data[$lang_meta_key];
+			}
+		}
+
 		return $this->rules;
 	}
 
@@ -252,7 +356,7 @@ final class Shipping_Rule {
 	public function get_sanitize_rules() {
 		return array_map(function ($rule) {
 			return wp_parse_args($rule, Utils::get_rule_values());
-		}, $this->rules);
+		}, $this->get_rules());
 	}
 
 	/**
