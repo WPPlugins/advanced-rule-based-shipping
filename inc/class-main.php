@@ -100,6 +100,7 @@ final class Main {
 	 * @return void
 	 */
 	public function hooks() {
+		add_action('wp_enqueue_scripts', array($this, 'enqueue_scripts'));
 		add_action('init', array($this, 'register_shipping_rule_post_type'));
 		add_filter('plugin_action_links', array($this, 'add_plugin_links'), 10, 2);
 		add_filter('woocommerce_shipping_methods', array($this, 'add_shipping_method'));
@@ -131,6 +132,16 @@ final class Main {
 		register_post_type(Shipping_Rule::POST_TYPE, array(
 			'public' => false,
 		));
+	}
+
+	/**
+	 * Enqueue scripts in frontend
+	 * 
+	 * @since 1.1.3
+	 * @return void
+	 */
+	public function enqueue_scripts() {
+		wp_enqueue_script('advanced-rule-based-shipping-frontend', ADVANCED_RULE_BASED_SHIPPING_URI . 'assets/frontend.js', ['jquery', 'wp-hooks', 'wc-blocks-checkout'], ADVANCED_RULE_BASED_SHIPPING_VERSION, true);
 	}
 
 	/**

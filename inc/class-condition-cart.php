@@ -39,6 +39,7 @@ final class Cart {
 			'subtoal_with_tax' => false,
 			'cart_value_type' => 'in_cart',
 			'exclude_virtual_products' => false,
+			'subtract_discounts' => false,
 		));
 	}
 
@@ -111,6 +112,17 @@ final class Cart {
 				$compare_value = array_sum(wp_list_pluck($cart_items_data, 'line_subtotal'));
 				if (isset($condition['subtoal_with_tax']) && true == $condition['subtoal_with_tax']) {
 					$compare_value += array_sum(wp_list_pluck($cart_items_data, 'line_subtotal_tax'));
+				}
+			}
+
+			if (isset($condition['subtract_discounts']) && true == $condition['subtract_discounts']) {
+				if (method_exists(WC()->cart, 'get_fees')) {
+					$total_fee = array_sum(wp_list_pluck(WC()->cart->get_fees(), 'total'));
+					$compare_value += $total_fee;
+				}
+
+				if (method_exists(WC()->cart, 'get_discount_total')) {
+					$compare_value -= WC()->cart->get_discount_total();
 				}
 			}
 		}
@@ -224,6 +236,11 @@ final class Cart {
 				<label style="align-self: center; margin-inline-start: 10px">
 					<input type="checkbox" v-model="exclude_virtual_products">
 					<?php esc_html_e('Exclude Virtual Products', 'advanced-rule-based-shipping'); ?>
+				</label>
+
+				<label style="align-self: center; margin-inline-start: 10px">
+					<input type="checkbox" v-model="subtract_discounts">
+					<?php esc_html_e('Subtract Discounts', 'advanced-rule-based-shipping'); ?>
 				</label>
 			</template>
 		</template>

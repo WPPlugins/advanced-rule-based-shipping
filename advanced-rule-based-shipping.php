@@ -3,9 +3,9 @@
 /**
  * Plugin Name: Advanced Rule Based Shipping
  * Description: Advanced Rule Based Shipping lets you set custom shipping costs based on cart total, weight, dates, addresses, and user roles.
- * Version: 1.1.2
- * Author: Repon Hossain
- * Author URI: https://workwithrepon.com
+ * Version: 1.1.3
+ * Author: Codiepress
+ * Author URI: https://codiepress.com/plugins/advanced-rule-based-shipping-pro-for-woocommerce/
  * Text Domain: advanced-rule-based-shipping
  * 
  * Requires Plugins: woocommerce
@@ -22,14 +22,12 @@ if (!defined('ABSPATH')) {
 }
 
 define('ADVANCED_RULE_BASED_SHIPPING_FILE', __FILE__);
-define('ADVANCED_RULE_BASED_SHIPPING_VERSION', '1.1.2');
+define('ADVANCED_RULE_BASED_SHIPPING_VERSION', '1.1.3');
 define('ADVANCED_RULE_BASED_SHIPPING_BASENAME', plugin_basename(__FILE__));
 define('ADVANCED_RULE_BASED_SHIPPING_URI', trailingslashit(plugins_url('/', __FILE__)));
 define('ADVANCED_RULE_BASED_SHIPPING_PATH', trailingslashit(plugin_dir_path(__FILE__)));
 define('ADVANCED_RULE_BASED_SHIPPING_PHP_MIN', '7.4.3');
 
-define('ADVANCED_RULE_BASED_SHIPPING_API_URI', 'https://codiepress.com');
-define('ADVANCED_RULE_BASED_SHIPPING_PLUGIN_ID', 737);
 
 /**
  * Check PHP version. Show notice if version of PHP less than our 7.4.3 
