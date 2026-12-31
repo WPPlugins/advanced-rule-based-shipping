@@ -2,8 +2,8 @@
 Contributors: codiepress, repon.wp
 Tags: advanced shipping, flexible shipping, shipping rates, woocommerce shipping, table rate shipping
 Requires at least: 4.4.1
-Tested up to: 6.9
-Stable tag: 1.1.3
+Tested up to: 7.2
+Stable tag: 1.1.4
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -12,6 +12,19 @@ Transform your WooCommerce store with Advanced Rule Based Shipping methods! Enjo
 == Description ==
 
 <strong>Advanced Rule Based Shipping for WooCommerce</strong> enables flexible, customizable shipping options tailored to each order. Ideal for WooCommerce store owners looking to offer <strong>Condition-Based Shipping Methods for WooCommerce</strong>, this plugin provides a wide range of options for setting up shipping conditions and advanced shipping rules based on various criteria, such as cart contents, order weight, user roles, and more.
+
+
+### Looking for Complete Shipping & Checkout Control? Try ShipQora
+
+Take full control of your WooCommerce store's checkout logic with **[ShipQora - All-in-One Shipping Solution](https://wordpress.org/plugins/shipqora/)**.
+
+Whether you need to manage complex shipping rules or streamline your checkout flow, **ShipQora** allows you to:
+
+* **Configure Dynamic Shipping Rates:** Set up flexible, rule-based shipping options tailored to cart totals, weight, item quantity, or location.
+* **Control Shipping & Payment Visibility:** Easily hide or display specific shipping methods and payment options based on conditional logic.
+* **Optimize Order Rules:** Create tailored checkout conditions without writing a single line of code.
+
+Upgrade your store's flexibility and deliver a seamless checkout experience for every customer with **ShipQora**.
 
 == Please check out our video for instruction ==
 [youtube https://www.youtube.com/watch?v=M19M1Bs3zCk]
@@ -119,6 +132,9 @@ Absolutely! You can create complex rules by combining various conditions such as
 3. Shipping Rates on Frontend
 
 == Changelog ==
+
+= 1.1.4 =
+* WordPress 7.1 Compatibility Check
 
 = 1.1.3 =
 * Decode html entities of javascript

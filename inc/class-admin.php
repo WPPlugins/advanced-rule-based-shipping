@@ -28,6 +28,10 @@ final class Admin {
 	 * @return void
 	 */
 	public function include_files() {
+		if (!class_exists('\Codiepress\Suggested_Plugin')) {
+			require_once ADVANCED_RULE_BASED_SHIPPING_PATH . 'inc/class-suggested-plugin.php';
+		}
+
 		require_once ADVANCED_RULE_BASED_SHIPPING_PATH . 'inc/admin/class-shipping-rule-list.php';
 		require_once ADVANCED_RULE_BASED_SHIPPING_PATH . 'inc/admin/class-shipping-rule-table.php';
 	}

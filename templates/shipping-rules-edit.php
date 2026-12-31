@@ -65,6 +65,8 @@ if ($shipping_rule->exists()) {
 			</tbody>
 		</table>
 
+		<?php do_action('shipqora_notice_section') ?>
+
 		<div class="shipping-rule-empty-container" v-if="rules.length == 0">
 			<a class="btn-large-border" href="#" @click.prevent="add_new_rule()"><?php esc_html_e('Add your first rule', 'advanced-rule-based-shipping'); ?></a>
 		</div>
